@@ -1,0 +1,25 @@
+{
+  "name": "Toyota — Авто и Двигатели",
+  "short_name": "Toyota DB",
+  "description": "База автомобилей Toyota 1983-2026 с расшифровкой ДВС",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1e3c72",
+  "theme_color": "#ffcc00",
+  "lang": "ru-RU",
+  "icons": [
+    {
+      "src": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' fill='%231e3c72'/><ellipse cx='96' cy='96' rx='70' ry='45' fill='none' stroke='%23ffcc00' stroke-width='8'/><ellipse cx='96' cy='96' rx='45' ry='28' fill='none' stroke='%23ffcc00' stroke-width='8'/><ellipse cx='96' cy='96' rx='18' ry='12' fill='none' stroke='%23ffcc00' stroke-width='8'/></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' fill='%231e3c72'/><ellipse cx='256' cy='256' rx='180' ry='120' fill='none' stroke='%23ffcc00' stroke-width='20'/><ellipse cx='256' cy='256' rx='120' ry='75' fill='none' stroke='%23ffcc00' stroke-width='20'/><ellipse cx='256' cy='256' rx='50' ry='32' fill='none' stroke='%23ffcc00' stroke-width='20'/></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
