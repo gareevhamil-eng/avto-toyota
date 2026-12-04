@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#ffcc00">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Toyota DB">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect width='180' height='180' fill='%231e3c72'/><ellipse cx='90' cy='90' rx='65' ry='42' fill='none' stroke='%23ffcc00' stroke-width='7'/><ellipse cx='90' cy='90' rx='42' ry='26' fill='none' stroke='%23ffcc00' stroke-width='7'/><ellipse cx='90' cy='90' rx='17' ry='11' fill='none' stroke='%23ffcc00' stroke-width='7'/></svg>">
+<title>Toyota — Авто и Двигатели</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Tahoma, sans-serif; background: linear-gradient(135deg, #1e3c72, #2a5298); min-height: 100vh; color: #fff; padding: 20px; }
+  h1 { text-align: center; margin-bottom: 10px; font-size: 26px; }
+  .subtitle { text-align: center; opacity: 0.7; margin-bottom: 15px; font-size: 14px; }
+  .tabs { display: flex; justify-content: center; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+  .tab { padding: 10px 22px; background: rgba(255,255,255,0.12); border: 2px solid transparent; border-radius: 25px; color: #fff; cursor: pointer; font-size: 14px; font-weight: 500; transition: 0.2s; }
+  .tab:hover { background: rgba(255,255,255,0.25); }
+  .tab.active { background: #ffcc00; color: #222; border-color: #fff; font-weight: bold; }
+  .container { display: grid; grid-template-columns: 280px 1fr; gap: 20px; max-width: 1400px; margin: 0 auto; }
+  .brand-list, .right-panel { background: rgba(255,255,255,0.1); border-radius: 12px; padding: 15px; backdrop-filter: blur(10px); max-height: 82vh; overflow-y: auto; }
+  .brand-list h2, .right-panel h2 { margin-bottom: 12px; font-size: 18px; }
+  .brand-item { padding: 12px 15px; margin-bottom: 6px; background: rgba(255,255,255,0.12); border-radius: 8px; cursor: pointer; transition: 0.2s; border: 2px solid transparent; display: flex; justify-content: space-between; align-items: center; }
+  .brand-item:hover { background: rgba(255,255,255,0.25); }
+  .brand-item.active { background: #ffcc00; color: #222; border-color: #fff; font-weight: bold; }
+  .brand-item .count { background: rgba(0,0,0,0.2); color: #fff; padding: 2px 8px; border-radius: 10px; font-size: 12px; }
+  .brand-item.active .count { background: #222; color: #ffcc00; }
+  .toyota-badge { background: #e31937; color: #fff; padding: 2px 6px; border-radius: 4px; font-size: 10px; margin-left: 5px; }
+  .placeholder { text-align: center; padding: 80px 20px; opacity: 0.7; font-size: 18px; }
+  .year-filter, .engine-filter { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+  .year-btn, .filter-btn { padding: 8px 14px; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); border-radius: 20px; color: #fff; cursor: pointer; font-size: 13px; transition: 0.2s; }
+  .year-btn:hover, .filter-btn:hover { background: rgba(255,255,255,0.3); }
+  .year-btn.active, .filter-btn.active { background: #ffcc00; color: #222; border-color: #ffcc00; font-weight: bold; }
+  .search-box { width: 100%; padding: 10px 14px; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); border-radius: 20px; color: #fff; font-size: 14px; margin-bottom: 15px; outline: none; }
+  .search-box::placeholder { color: rgba(255,255,255,0.6); }
+  .search-box:focus { border-color: #ffcc00; background: rgba(255,255,255,0.2); }
+  .category-title { font-size: 16px; color: #ffcc00; margin: 18px 0 10px; padding-bottom: 6px; border-bottom: 1px solid rgba(255,204,0,0.3); }
+  .models-grid, .engines-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+  .model-card, .engine-card { background: rgba(255,255,255,0.15); padding: 14px; border-radius: 10px; cursor: pointer; transition: 0.2s; border: 2px solid transparent; }
+  .model-card:hover, .engine-card:hover { background: rgba(255,255,255,0.3); transform: translateY(-2px); }
+  .model-card.active, .engine-card.active { background: #ffcc00; color: #222; border-color: #fff; }
+  .model-card .name, .engine-card .name { font-weight: bold; font-size: 15px; margin-bottom: 4px; }
+  .model-card .sub, .engine-card .sub { font-size: 12px; opacity: 0.85; }
+  .model-card .years, .engine-card .years { display: inline-block; background: rgba(0,0,0,0.25); padding: 2px 8px; border-radius: 10px; font-size: 11px; margin-top: 6px; }
+  .model-card.active .years, .engine-card.active .years { background: #222; color: #ffcc00; }
+  .engine-type-badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 10px; margin-left: 4px; font-weight: bold; }
+  .type-benzin { background: #4caf50; color: #fff; } .type-diesel { background: #795548; color: #fff; } .type-hybrid { background: #2196f3; color: #fff; } .type-turbo { background: #ff5722; color: #fff; } .type-electro { background: #9c27b0; color: #fff; }
+  .info-card { margin-top: 20px; background: rgba(0,0,0,0.25); border-radius: 12px; padding: 25px; border-left: 4px solid #ffcc00; }
+  .info-card h3 { font-size: 22px; margin-bottom: 6px; color: #ffcc00; }
+  .info-card .meta { opacity: 0.7; margin-bottom: 18px; font-size: 14px; }
+  .row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px dashed rgba(255,255,255,0.2); flex-wrap: wrap; gap: 10px; }
+  .row:last-child { border-bottom: none; }
+  .label { font-weight: bold; color: #ffcc00; min-width: 200px; }
+  .value { text-align: right; flex: 1; }
+  .engine-number { cursor: pointer; color: #ffcc00; text-decoration: underline dotted; transition: 0.2s; font-family: 'Courier New', monospace; font-weight: bold; }
+  .engine-number:hover { color: #fff; text-decoration-color: #fff; }
+  .click-hint { display: block; font-size: 11px; opacity: 0.6; margin-top: 4px; font-style: italic; }
+  .engine-decode { margin-top: 15px; padding: 18px; background: rgba(255,204,0,0.08); border-radius: 10px; border: 1px dashed rgba(255,204,0,0.5); animation: fadeIn 0.3s; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+  .decode-title { font-weight: bold; color: #ffcc00; margin-bottom: 12px; font-size: 16px; }
+  .decode-full, .decode-code-line { font-size: 13px; margin-bottom: 6px; opacity: 0.85; }
+  .decode-parts { margin-top: 12px; border-top: 1px dashed rgba(255,255,255,0.2); padding-top: 12px; }
+  .decode-item { display: flex; gap: 15px; padding: 8px 0; border-bottom: 1px dotted rgba(255,255,255,0.1); align-items: center; flex-wrap: wrap; }
+  .decode-item:last-child { border-bottom: none; }
+  .decode-code { background: #ffcc00; color: #222; padding: 4px 12px; border-radius: 4px; font-weight: bold; min-width: 70px; text-align: center; font-family: 'Courier New', monospace; font-size: 14px; }
+  .decode-meaning { flex: 1; font-size: 14px; min-width: 200px; }
+  .models-used { margin-top: 15px; padding: 15px; background: rgba(255,255,255,0.05); border-radius: 8px; }
+  .models-used-title { font-weight: bold; color: #ffcc00; margin-bottom: 10px; font-size: 14px; }
+  .models-used-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .model-tag { background: rgba(255,255,255,0.15); padding: 4px 10px; border-radius: 12px; font-size: 12px; cursor: pointer; transition: 0.2s; border: 1px solid transparent; text-decoration: none; color: #fff; display: inline-flex; align-items: center; gap: 4px; }
+  .model-tag:hover { background: #ffcc00; color: #222; border-color: #fff; transform: translateY(-1px); }
+  .model-tag::before { content: '🔗'; font-size: 10px; opacity: 0.5; }
+  .model-tag:hover::before { opacity: 1; }
+  .model-tag.not-found { opacity: 0.5; cursor: not-allowed; text-decoration: line-through; }
+  .model-tag.not-found:hover { background: rgba(255,255,255,0.15); color: #fff; transform: none; border-color: transparent; }
+  .transition-toast { position: fixed; top: 20px; right: 20px; background: #ffcc00; color: #222; padding: 12px 20px; border-radius: 10px; font-weight: bold; box-shadow: 0 4px 20px rgba(0,0,0,0.3); z-index: 1000; animation: slideIn 0.3s, fadeOut 0.3s 2.7s; opacity: 0; animation-fill-mode: forwards; }
+  @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+  @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+  @media (max-width: 800px) { .container { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+  <h1>🚗 Toyota — Автомобили и Двигатели</h1>
+  <div class="subtitle">1983–2026 · 🔍 Расшифровка ДВС · 🔗 Клик по модели в карточке ДВС = переход к авто</div>
+  <div class="tabs">
+    <div class="tab active" data-mode="cars">🚗 Автомобили</div>
+    <div class="tab" data-mode="engines">🔧 Каталог ДВС (серии A, E, S, G, JZ, ZR, AR, AZ, GR...)</div>
+  </div>
+  <div class="container">
+    <div class="brand-list"><h2 id="leftTitle">Марки</h2><div id="brands"></div></div>
+    <div class="right-panel" id="rightPanel"><div class="placeholder">← Выберите раздел выше</div></div>
+  </div>
+
+<script>
+let currentMode='cars', selectedBrand=null, selectedModelIdx=null, selectedDecade="all", engineTypeFilter="all", engineSearch="";
+
+const cars = {
+"Toyota": [
+  {cat:"Седаны и универсалы",name:"Camry V30",years:"1996-2001",gen:"XV20",engine:"2.2-3.0 л V6, до 200 л.с.",engineNumber:"1MZ-FE-200001",drive:"Передний / полный",fuelSystem:"MPI",injection:"VVT-i"},
+  {cat:"Седаны и универсалы",name:"Camry V40",years:"2001-2006",gen:"XV30",engine:"2.4 л, 152 л.с.",engineNumber:"2AZ-FE-300001",drive:"Передний",fuelSystem:"MPI",injection:"VVT-i"},
+  {cat:"Седаны и универсалы",name:"Camry V50",years:"2006-2011",gen:"XV40",engine:"2.4-3.5 л V6, до 277 л.с.",engineNumber:"2AR-FE-400001",drive:"Передний",fuelSystem:"MPI",injection:"Dual VVT-i"},
+  {cat:"Седаны и универсалы",name:"Camry V60",years:"2011-2017",gen:"XV50",engine:"2.5 л, 181 л.с.",engineNumber:"2AR-FE-500001",drive:"Передний",fuelSystem:"MPI",injection:"Dual VVT-i"},
+  {cat:"Седаны и универсалы",name:"Camry V70",years:"2017-2023",gen:"XV70",engine:"2.5-3.5 л V6, до 301 л.с.",engineNumber:"A25A-FKS-600001",drive:"Передний / полный",fuelSystem:"D-4S",injection:"Прямой + распр."},
+  {cat:"Седаны и универсалы",name:"Corolla E100",years:"1991-1995",gen:"E100",engine:"1.3-1.6 л, до 115 л.с.",engineNumber:"4A-FE-110001",drive:"Передний",fuelSystem:"MPI",injection:"Электронный"},
+  {cat:"Седаны и универсалы",name:"Corolla E110",years:"1995-2000",gen:"E110",engine:"1.4-1.8 л, до 125 л.с.",engineNumber:"7A-FE-111001",drive:"Передний",fuelSystem:"MPI",injection:"Электронный"},
+  {cat:"Седаны и универсалы",name:"Corolla E120",years:"2000-2006",gen:"E120",engine:"1.4-1.8 л, до 192 л.с.",engineNumber:"2ZZ-GE-112001",drive:"Передний",fuelSystem:"MPI",injection:"VVTL-i"},
+  {cat:"Седаны и универсалы",name:"Corolla E140/E150",years:"2006-2013",gen:"E140",engine:"1.33-2.4 л, до 158 л.с.",engineNumber:"1ZR-FE-113001",drive:"Передний",fuelSystem:"MPI",injection:"Dual VVT-i"},
+  {cat:"Седаны и универсалы",name:"Corolla E170",years:"2013-2018",gen:"E170",engine:"1.33-1.8 л, до 147 л.с.",engineNumber:"2ZR-FAE-114001",drive:"Передний",fuelSystem:"MPI",injection:"Valvematic"},
+  {cat:"Седаны и универсалы",name:"Corolla E210",years:"2018-2026",gen:"E210",engine:"1.2T / 1.8 / 2.0 Hybrid",engineNumber:"2ZR-FXE-115001",drive:"Передний / полный",fuelSystem:"D-4S/MPI",injection:"Dynamic Force Hybrid"},
+  {cat:"Седаны и универсалы",name:"Crown S150",years:"1999-2003",gen:"S150",engine:"2.0-3.0 л R6, до 220 л.с.",engineNumber:"1JZ-GE-120001",drive:"Задний / полный",fuelSystem:"MPI",injection:"Электронный"},
+  {cat:"Седаны и универсалы",name:"Crown S180",years:"2003-2008",gen:"S180",engine:"2.5-3.0 л V6, до 260 л.с.",engineNumber:"4GR-FSE-121001",drive:"Задний / полный",fuelSystem:"D-4",injection:"Прямой D-4"},
+  {cat:"Седаны и универсалы",name:"Crown S220",years:"2018-2026",gen:"S220/S230",engine:"2.0T / 2.5 / 3.5 Hybrid",engineNumber:"A25A-FXS-122001",drive:"Задний / полный",fuelSystem:"D-4S",injection:"Гибрид"},
+  {cat:"Седаны и универсалы",name:"Avensis T250",years:"2003-2008",gen:"T250",engine:"1.6-2.4 л, до 163 л.с.",engineNumber:"1AZ-FSE-130001",drive:"Передний",fuelSystem:"D-4",injection:"Прямой"},
+  {cat:"Седаны и универсалы",name:"Avensis T270",years:"2008-2018",gen:"T270",engine:"1.6-2.0 л, до 152 л.с.",engineNumber:"3ZR-FAE-131001",drive:"Передний",fuelSystem:"MPI",injection:"Valvematic"},
+  {cat:"Универсалы и JDM-классика",name:"Sprinter E80",years:"1983-1987",gen:"E80",engine:"1.5-1.6 л R4, 85-130 л.с.",engineNumber:"4A-GE-230010",drive:"Передний / задний",fuelSystem:"EFI",injection:"Электронный"},
+  {cat:"Универсалы и JDM-классика",name:"Sprinter E90",years:"1987-1991",gen:"E90",engine:"1.5-1.6 л R4, 95-140 л.с.",engineNumber:"4A-FE-230020",drive:"Передний",fuelSystem:"MPI",injection:"Электронный"},
+  {cat:"Универсалы и JDM-классика",name:"Sprinter E100",years:"1991-1995",gen:"E100",engine:"1.3-1.8 л R4, 85-160 л.с.",engineNumber:"4E-FE-230030",drive:"Передний",fuelSystem:"MPI",injection:"DOHC 16V"},
+  {cat:"Универсалы и JDM-классика",name:"Sprinter E100 1.3",years:"1991-1995",gen:"E100",engine:"1.3 л R4, 85 л.с.",engineNumber:"4E-FE-230031",drive:"Передний",fuelSystem:"MPI",injection:"Базовая комплектация"},
+  {cat:"Универсалы и JDM-классика",name:"Sprinter E110",years:"1995-1998",gen:"E110",engine:"1.3-1.6 л R4, 85-115 л.с.",engineNumber:"4E-FE-230040",drive:"Передний",fuelSystem:"MPI",injection:"Электронный"},
+  {cat:"Универсалы и JDM-классика",name:"Sprinter E110 1.3",years:"1995-2000",gen:"E110",engine:"1.3 л R4, 85-91 л.с.",engineNumber:"4E-FE-230041",drive:"Передний",fuelSystem:"MPI",injection:"DOHC 16V"},
+  {cat:"Универсалы и JDM-классика",name:"Sprinter E110 рестайл",years:"1998-2000",gen:"E110",engine:"1.3-1.8 л R4, до 140 л.с.",engineNumber:"5E-FE-230050",drive:"Передний",fuelSystem:"MPI",injection:"Электронный"},
+  {cat:"Универсалы и JDM-классика",name:"Sprinter E120",years:"2000-2002",gen:"E120",engine:"1.5-1.8 л R4, до 190 л.с.",engineNumber:"1ZZ-FE-230060",drive:"Передний",fuelSystem:"MPI",injection:"VVT-i"},
+  {cat:"Универсалы и JDM-классика",name:"Sprinter Carib E90",years:"1988-1992",gen:"E90",engine:"1.6 л R4, 115 л.с.",engineNumber:"4A-FE-231001",drive:"Передний / полный",fuelSystem:"MPI",injection:"Универсал 4WD"},
+  {cat:"Универсалы и JDM-классика",name:"Sprinter Carib E100",years:"1992-1997",gen:"E100",engine:"1.6-1.8 л R4, до 125 л.с.",engineNumber:"4A-FE-231002",drive:"Передний / полный",fuelSystem:"MPI",injection:"Full-Time 4WD"},
+  {cat:"Универсалы и JDM-классика",name:"Sprinter Carib E110",years:"1997-2002",gen:"E110",engine:"1.8 л R4, 130 л.с.",engineNumber:"7A-FE-231003",drive:"Передний / полный",fuelSystem:"MPI",injection:"Full-Time 4WD"},
+  {cat:"Универсалы и JDM-классика",name:"Sprinter Cielo",years:"1992-1998",gen:"E100",engine:"1.5-1.6 л R4, 105-115 л.с.",engineNumber:"5A-FE-232001",drive:"Передний",fuelSystem:"MPI",injection:"Седан"},
+  {cat:"Универсалы и JDM-классика",name:"Sprinter Marino",years:"1992-1998",gen:"E100",engine:"1.5-1.6 л R4, 105-115 л.с.",engineNumber:"5A-FE-232002",drive:"Передний",fuelSystem:"MPI",injection:"Седан"},
+  {cat:"Универсалы и JDM-классика",name:"Sprinter Ceres",years:"1992-1998",gen:"E100",engine:"1.8-2.0 л R6, до 140 л.с.",engineNumber:"1G-FE-232003",drive:"Задний",fuelSystem:"MPI",injection:"Электронный"},
+  {cat:"Универсалы и JDM-классика",name:"Caldina T190",years:"1992-1996",gen:"T190",engine:"1.8-2.0 л R4, до 140 л.с.",engineNumber:"3S-FE-240001",drive:"Передний / полный",fuelSystem:"MPI",injection:"Универсал"},
+  {cat:"Универсалы и JDM-классика",name:"Caldina T196",years:"1996-1998",gen:"T196",engine:"2.0 л R4, 135-145 л.с.",engineNumber:"3S-FE-240002",drive:"Передний / полный",fuelSystem:"MPI",injection:"Электронный"},
+  {cat:"Универсалы и JDM-классика",name:"Caldina T196 рестайл",years:"1998-2001",gen:"T196",engine:"2.0 л R4, 145 л.с.",engineNumber:"3S-FE-240003",drive:"Передний / полный",fuelSystem:"MPI",injection:"Электронный"},
+  {cat:"Универсалы и JDM-классика",name:"Caldina T240",years:"2001-2004",gen:"T240",engine:"1.8-2.0 л R4, до 152 л.с.",engineNumber:"1AZ-FSE-240004",drive:"Передний / полный",fuelSystem:"D-4",injection:"Прямой D-4"},
+  {cat:"Универсалы и JDM-классика",name:"Caldina T240 рестайл",years:"2004-2007",gen:"T240",engine:"2.0 л R4, 152 л.с.",engineNumber:"1AZ-FSE-240005",drive:"Передний / полный",fuelSystem:"D-4",injection:"Прямой D-4"},
+  {cat:"Универсалы и JDM-классика",name:"Caldina T240 GT-FOUR",years:"2002-2007",gen:"T240",engine:"2.0 л R4 Turbo, 260 л.с.",engineNumber:"3S-GTE-240006",drive:"Полный",fuelSystem:"MPI",injection:"Twin-Scroll Turbo"},
+  {cat:"Универсалы и JDM-классика",name:"Corona / Carina E T190",years:"1992-1998",gen:"T190",engine:"1.6-2.0 л R4, до 135 л.с.",engineNumber:"3S-FE-241001",drive:"Передний / полный",fuelSystem:"MPI",injection:"Электронный"},
+  {cat:"Универсалы и JDM-классика",name:"Corolla Fielder E120",years:"2000-2002",gen:"E120",engine:"1.5-1.8 л R4, до 130 л.с.",engineNumber:"1ZZ-FE-250001",drive:"Передний / полный",fuelSystem:"MPI",injection:"VVT-i"},
+  {cat:"Универсалы и JDM-классика",name:"Corolla Fielder E120 рестайл",years:"2002-2006",gen:"E120",engine:"1.5-1.8 л R4, до 192 л.с.",engineNumber:"2ZZ-GE-250002",drive:"Передний / полный",fuelSystem:"MPI",injection:"VVTL-i"},
+  {cat:"Универсалы и JDM-классика",name:"Corolla Fielder E140",years:"2006-2008",gen:"E140",engine:"1.5-2.0 л R4, до 152 л.с.",engineNumber:"1ZR-FE-250003",drive:"Передний / полный",fuelSystem:"MPI",injection:"Dual VVT-i"},
+  {cat:"Универсалы и JDM-классика",name:"Corolla Fielder E140 рестайл",years:"2008-2012",gen:"E140",engine:"1.5-2.0 л R4, до 147 л.с.",engineNumber:"2ZR-FAE-250004",drive:"Передний / полный",fuelSystem:"MPI",injection:"Valvematic"},
+  {cat:"Универсалы и JDM-классика",name:"Corolla Fielder Hybrid E140",years:"2013-2020",gen:"E140",engine:"1.5 / 1.8 Hybrid, до 100 л.с.",engineNumber:"2ZR-FXE-250005",drive:"Передний",fuelSystem:"MPI",injection:"Гибрид"},
+  {cat:"Универсалы и JDM-классика",name:"Corolla Fielder E160",years:"2012-2016",gen:"E160",engine:"1.5-1.8 л R4, до 143 л.с.",engineNumber:"2ZR-FAE-250006",drive:"Передний / полный",fuelSystem:"MPI",injection:"Valvematic"},
+  {cat:"Универсалы и JDM-классика",name:"Corolla Fielder E160 рестайл",years:"2016-2020",gen:"E160",engine:"1.5-1.8 л R4, до 140 л.с.",engineNumber:"2ZR-FAE-250007",drive:"Передний / полный",fuelSystem:"MPI",injection:"Valvematic"},
+  {cat:"Универсалы и JDM-классика",name:"Corolla Fielder E210",years:"2020-2026",gen:"E210",engine:"1.8 / 2.0 Hybrid, до 196 л.с.",engineNumber:"2ZR-FXE-250008",drive:"Передний / полный",fuelSystem:"D-4S",injection:"Dynamic Force Hybrid"},
+  {cat:"Универсалы и JDM-классика",name:"Allion T240",years:"2001-2004",gen:"T240",engine:"1.5-1.8 л R4, до 130 л.с.",engineNumber:"1ZZ-FE-260001",drive:"Передний",fuelSystem:"MPI",injection:"VVT-i, премиум"},
+  {cat:"Универсалы и JDM-классика",name:"Allion T240 рестайл",years:"2004-2007",gen:"T240",engine:"1.5-1.8 л R4, до 130 л.с.",engineNumber:"1ZZ-FE-260002",drive:"Передний",fuelSystem:"MPI",injection:"VVT-i"},
+  {cat:"Универсалы и JDM-классика",name:"Allion T260",years:"2007-2010",gen:"T260",engine:"1.5-1.8 л R4, до 136 л.с.",engineNumber:"1ZR-FE-260003",drive:"Передний",fuelSystem:"MPI",injection:"Dual VVT-i"},
+  {cat:"Универсалы и JDM-классика",name:"Allion T260 рестайл 1",years:"2010-2014",gen:"T260",engine:"1.5-1.8 л R4, до 143 л.с.",engineNumber:"2ZR-FAE-260004",drive:"Передний",fuelSystem:"MPI",injection:"Valvematic"},
+  {cat:"Универсалы и JDM-классика",name:"Allion T260 рестайл 2",years:"2014-2016",gen:"T260",engine:"1.5-1.8 л R4, до 143 л.с.",engineNumber:"2ZR-FAE-260005",drive:"Передний",fuelSystem:"MPI",injection:"Valvematic"},
+  {cat:"Универсалы и JDM-классика",name:"Allion T260 рестайл 3",years:"2016-2019",gen:"T260",engine:"1.5-1.8 л R4, до 140 л.с.",engineNumber:"2ZR-FAE-260006",drive:"Передний",fuelSystem:"MPI",injection:"Valvematic"},
+  {cat:"Универсалы и JDM-классика",name:"Allion T260 рестайл 4",years:"2019-2021",gen:"T260",engine:"1.5-1.8 л R4, до 140 л.с.",engineNumber:"2ZR-FAE-260007",drive:"Передний",fuelSystem:"MPI",injection:"Valvematic"},
+  {cat:"Универсалы и JDM-классика",name:"Premio T240",years:"2001-2007",gen:"T240",engine:"1.5-2.0 л R4, до 152 л.с.",engineNumber:"1AZ-FSE-261001",drive:"Передний / полный",fuelSystem:"D-4/MPI",injection:"Прямой D-4"},
+  {cat:"Универсалы и JDM-классика",name:"Premio T260",years:"2007-2021",gen:"T260",engine:"1.5-2.0 л R4, до 152 л.с.",engineNumber:"2ZR-FAE-261002",drive:"Передний / полный",fuelSystem:"MPI",injection:"Valvematic"},
+  {cat:"JDM-седаны и купе",name:"Vista V10",years:"1982-1986",gen:"V10",engine:"1.8-2.0 л R4, до 140 л.с.",engineNumber:"1S-ELU-270001",drive:"Передний",fuelSystem:"EFI",injection:"Хардтоп-седан"},
+  {cat:"JDM-седаны и купе",name:"Vista V20",years:"1986-1990",gen:"V20",engine:"1.8-2.0 л R4, до 160 л.с.",engineNumber:"3S-GE-270002",drive:"Передний",fuelSystem:"EFI",injection:"Электронный"},
+  {cat:"JDM-седаны и купе",name:"Vista V30",years:"1990-1994",gen:"V30",engine:"2.0 л R4, до 165 л.с.",engineNumber:"3S-GE-270003",drive:"Передний",fuelSystem:"MPI",injection:"Электронный"},
+  {cat:"JDM-седаны и купе",name:"Vista V40",years:"1994-1998",gen:"V40",engine:"2.0 л R4, до 140 л.с.",engineNumber:"3S-FE-270004",drive:"Передний",fuelSystem:"MPI",injection:"Электронный"},
+  {cat:"JDM-седаны и купе",name:"Vista V50",years:"1998-2003",gen:"V50",engine:"2.0 л R4, до 152 л.с.",engineNumber:"1AZ-FSE-270005",drive:"Передний",fuelSystem:"D-4",injection:"Прямой D-4"},
+  {cat:"JDM-седаны и купе",name:"Carina ED T150",years:"1985-1989",gen:"T150",engine:"1.8-2.0 л R4, до 140 л.с.",engineNumber:"3S-GE-271001",drive:"Передний",fuelSystem:"EFI",injection:"4-дверное купе"},
+  {cat:"JDM-седаны и купе",name:"Carina ED T160",years:"1989-1993",gen:"T160",engine:"1.8-2.0 л R4, до 165 л.с.",engineNumber:"3S-GE-271002",drive:"Передний",fuelSystem:"EFI",injection:"Электронный"},
+  {cat:"JDM-седаны и купе",name:"Carina ED T180",years:"1993-1998",gen:"T180",engine:"2.0 л R4, до 140 л.с.",engineNumber:"3S-FE-271003",drive:"Передний",fuelSystem:"MPI",injection:"Электронный"},
+  {cat:"JDM-седаны и купе",name:"Carina ED T200",years:"1998-2001",gen:"T200",engine:"2.0 л R4, до 145 л.с.",engineNumber:"3S-FE-271004",drive:"Передний",fuelSystem:"MPI",injection:"Электронный"},
+  {cat:"JDM-седаны и купе",name:"Carina ED T230",years:"2001-2005",gen:"T230",engine:"1.8-2.0 л R4, до 152 л.с.",engineNumber:"1AZ-FSE-271005",drive:"Передний",fuelSystem:"D-4",injection:"Прямой D-4"},
+  {cat:"JDM-седаны и купе",name:"Camry Gracia XV10",years:"1996-2001",gen:"XV10",engine:"2.2-3.0 л V6, до 220 л.с.",engineNumber:"1MZ-FE-272001",drive:"Передний / полный",fuelSystem:"MPI",injection:"JDM Camry"},
+  {cat:"JDM-седаны и купе",name:"Camry Gracia XV20 седан",years:"2001-2006",gen:"XV20",engine:"2.0-2.4 л R4, до 152 л.с.",engineNumber:"2AZ-FE-272002",drive:"Передний",fuelSystem:"MPI",injection:"VVT-i"},
+  {cat:"JDM-седаны и купе",name:"Camry Gracia XV20 универсал",years:"2001-2006",gen:"XV20",engine:"2.0-2.4 л R4, до 152 л.с.",engineNumber:"2AZ-FE-272003",drive:"Передний",fuelSystem:"MPI",injection:"VVT-i, универсал"},
+  {cat:"JDM-седаны и купе",name:"Mark II Blit X110",years:"2002-2007",gen:"X110",engine:"2.0-2.5 л R6, до 280 л.с.",engineNumber:"1JZ-GTE-273001",drive:"Задний / полный",fuelSystem:"MPI",injection:"Twin-Turbo, универсал"},
+  {cat:"JDM-седаны и купе",name:"WiLL Vi N10",years:"2000-2005",gen:"N10",engine:"1.3-1.5 л R4, до 110 л.с.",engineNumber:"2NZ-FE-274001",drive:"Передний",fuelSystem:"MPI",injection:"VVT-i, ретро-дизайн"},
+  {cat:"JDM-седаны и купе",name:"WiLL VS N10",years:"2001-2004",gen:"N10",engine:"1.5-1.8 л R4, до 192 л.с.",engineNumber:"2ZZ-GE-274002",drive:"Передний / полный",fuelSystem:"MPI",injection:"VVTL-i, спорт-хэтчбек"},
+  {cat:"JDM-седаны и купе",name:"WiLL Cypha N20",years:"2004-2005",gen:"N20",engine:"1.3-1.5 л R4, до 110 л.с.",engineNumber:"2NZ-FE-274003",drive:"Передний",fuelSystem:"MPI",injection:"VVT-i"},
+  {cat:"JDM-седаны и купе",name:"Opa T240",years:"2000-2005",gen:"T240",engine:"1.8-2.0 л R4, до 152 л.с.",engineNumber:"1AZ-FSE-275001",drive:"Передний / полный",fuelSystem:"D-4",injection:"Прямой D-4"},
+  {cat:"JDM-седаны и купе",name:"Vitz P10",years:"1999-2005",gen:"P10",engine:"1.0-1.5 л R4, до 110 л.с.",engineNumber:"1NZ-FE-276001",drive:"Передний",fuelSystem:"MPI",injection:"VVT-i, JDM Yaris"},
+  {cat:"JDM-седаны и купе",name:"Vitz P90",years:"2005-2011",gen:"P90",engine:"1.0-1.5 л R4, до 109 л.с.",engineNumber:"2NZ-FE-276002",drive:"Передний",fuelSystem:"MPI",injection:"VVT-i"},
+  {cat:"JDM-седаны и купе",name:"Vitz P130",years:"2011-2017",gen:"P130",engine:"1.0-1.5 л R4, до 109 л.с.",engineNumber:"1NZ-FE-276003",drive:"Передний",fuelSystem:"MPI",injection:"Dual VVT-i"},
+  {cat:"JDM-седаны и купе",name:"Vitz P150",years:"2017-2026",gen:"P150",engine:"1.0-1.5 л R4, до 110 л.с.",engineNumber:"1NZ-FE-276004",drive:"Передний",fuelSystem:"MPI",injection:"Dual VVT-i"},
+  {cat:"JDM-седаны и купе",name:"Platz P10",years:"1999-2005",gen:"P10",engine:"1.0-1.5 л R4, до 110 л.с.",engineNumber:"1NZ-FE-277001",drive:"Передний",fuelSystem:"MPI",injection:"VVT-i, седан на базе Vitz"},
+  {cat:"JDM-седаны и купе",name:"Belta P90",years:"2005-2012",gen:"P90",engine:"1.0-1.5 л R4, до 109 л.с.",engineNumber:"2NZ-FE-277002",drive:"Передний",fuelSystem:"MPI",injection:"VVT-i"},
+  {cat:"JDM-хэтчбеки",name:"Corolla RunX E120",years:"2001-2006",gen:"E120",engine:"1.5-1.8 л R4, до 192 л.с.",engineNumber:"2ZZ-GE-278001",drive:"Передний",fuelSystem:"MPI",injection:"VVTL-i"},
+  {cat:"JDM-хэтчбеки",name:"Corolla Rumion E150",years:"2007-2015",gen:"E150",engine:"1.5-1.8 л R4, до 147 л.с.",engineNumber:"2ZR-FAE-278002",drive:"Передний / полный",fuelSystem:"MPI",injection:"Valvematic"},
+  {cat:"JDM-хэтчбеки",name:"Corolla Spacio E110",years:"1997-2001",gen:"E110",engine:"1.3-1.6 л R4, до 115 л.с.",engineNumber:"4A-FE-278003",drive:"Передний",fuelSystem:"MPI",injection:"Компактвэн"},
+  {cat:"JDM-хэтчбеки",name:"Corolla Spacio E120",years:"2001-2004",gen:"E120",engine:"1.5-1.8 л R4, до 130 л.с.",engineNumber:"1ZZ-FE-278004",drive:"Передний",fuelSystem:"MPI",injection:"VVT-i"},
+  {cat:"JDM-минивэны и компактвэны",name:"Spacio E110",years:"1997-2001",gen:"E110",engine:"1.3-1.6 л R4, до 115 л.с.",engineNumber:"5E-FE-280001",drive:"Передний",fuelSystem:"MPI",injection:"Компактвэн"},
+  {cat:"JDM-минивэны и компактвэны",name:"Spacio E120",years:"2001-2004",gen:"E120",engine:"1.5-1.8 л R4, до 130 л.с.",engineNumber:"1ZZ-FE-280002",drive:"Передний",fuelSystem:"MPI",injection:"VVT-i"},
+  {cat:"JDM-минивэны и компактвэны",name:"Isis M10",years:"2004-2009",gen:"M10",engine:"1.5-1.8 л R4, до 136 л.с.",engineNumber:"1ZZ-FE-281001",drive:"Передний / полный",fuelSystem:"MPI",injection:"VVT-i, 3 ряда сидений"},
+  {cat:"JDM-минивэны и компактвэны",name:"Isis M20",years:"2009-2017",gen:"M20",engine:"1.8 л R4, 140 л.с.",engineNumber:"2ZR-FAE-281002",drive:"Передний / полный",fuelSystem:"MPI",injection:"Valvematic"},
+  {cat:"JDM-минивэны и компактвэны",name:"Verso AR20",years:"2009-2013",gen:"AR20",engine:"1.6-1.8 л R4, до 132 л.с.",engineNumber:"1ZR-FE-282001",drive:"Передний",fuelSystem:"MPI",injection:"Dual VVT-i"},
+  {cat:"JDM-минивэны и компактвэны",name:"Verso ZR20",years:"2013-2018",gen:"ZR20",engine:"1.6-1.8 л R4, до 147 л.с.",engineNumber:"2ZR-FAE-282002",drive:"Передний",fuelSystem:"MPI",injection:"Valvematic"},
+  {cat:"JDM-минивэны и компактвэны",name:"Avensis Verso M20",years:"2001-2009",gen:"M20",engine:"2.0 л R4, до 150 л.с.",engineNumber:"1AZ-FSE-283001",drive:"Передний",fuelSystem:"D-4",injection:"Прямой D-4"},
+  {cat:"JDM-минивэны и компактвэны",name:"Ipsum M10",years:"1995-2001",gen:"M10",engine:"2.0-2.2 л R4, до 135 л.с.",engineNumber:"3S-FE-284001",drive:"Передний / полный",fuelSystem:"MPI",injection:"Минивэн"},
+  {cat:"JDM-минивэны и компактвэны",name:"Ipsum M20",years:"2001-2009",gen:"M20",engine:"2.0-2.4 л R4, до 152 л.с.",engineNumber:"2AZ-FE-284002",drive:"Передний / полный",fuelSystem:"MPI",injection:"VVT-i"},
+  {cat:"JDM-минивэны и компактвэны",name:"Gaia M10",years:"1998-2004",gen:"M10",engine:"2.0 л R4, до 152 л.с.",engineNumber:"3S-FE-285001",drive:"Передний / полный",fuelSystem:"MPI",injection:"Минивэн"},
+  {cat:"JDM-минивэны и компактвэны",name:"Nadia M10",years:"1998-2003",gen:"M10",engine:"2.0-2.2 л R4, до 135 л.с.",engineNumber:"3S-FE-286001",drive:"Передний / полный",fuelSystem:"MPI",injection:"Универсал-минивэн"},
+  {cat:"JDM-минивэны и компактвэны",name:"Sienta P10",years:"2003-2011",gen:"P10",engine:"1.5 л R4, до 110 л.с.",engineNumber:"1NZ-FE-287001",drive:"Передний",fuelSystem:"MPI",injection:"VVT-i"},
+  {cat:"JDM-минивэны и компактвэны",name:"Sienta P80",years:"2011-2015",gen:"P80",engine:"1.5 л R4, до 109 л.с.",engineNumber:"1NZ-FE-287002",drive:"Передний",fuelSystem:"MPI",injection:"VVT-i"},
+  {cat:"JDM-минивэны и компактвэны",name:"Sienta XP170",years:"2015-2022",gen:"XP170",engine:"1.5 / 1.5 Hybrid, до 100 л.с.",engineNumber:"1NZ-FXE-287003",drive:"Передний",fuelSystem:"MPI",injection:"Гибрид"},
+  {cat:"JDM-минивэны и компактвэны",name:"Sienta XP210",years:"2022-2026",gen:"XP210",engine:"1.5 / 1.5 Hybrid, до 116 л.с.",engineNumber:"M15A-FXE-287004",drive:"Передний / полный",fuelSystem:"D-4S",injection:"Dynamic Force Hybrid"},
+  {cat:"JDM-минивэны и компактвэны",name:"Ractis N10",years:"2005-2010",gen:"N10",engine:"1.3-1.5 л R4, до 109 л.с.",engineNumber:"1NZ-FE-288001",drive:"Передний / полный",fuelSystem:"MPI",injection:"VVT-i"},
+  {cat:"JDM-минивэны и компактвэны",name:"Ractis P120",years:"2010-2016",gen:"P120",engine:"1.3-1.5 л R4, до 109 л.с.",engineNumber:"1NZ-FE-288002",drive:"Передний / полный",fuelSystem:"MPI",injection:"VVT-i"},
+  {cat:"JDM-минивэны и компактвэны",name:"Porte N10",years:"2004-2012",gen:"N10",engine:"1.3-1.5 л R4, до 109 л.с.",engineNumber:"1NZ-FE-289001",drive:"Передний",fuelSystem:"MPI",injection:"VVT-i, 1 сдвижная дверь"},
+  {cat:"JDM-минивэны и компактвэны",name:"Porte N140",years:"2012-2020",gen:"N140",engine:"1.3-1.5 л R4, до 109 л.с.",engineNumber:"1NZ-FE-289002",drive:"Передний",fuelSystem:"MPI",injection:"VVT-i"},
+  {cat:"JDM-минивэны и компактвэны",name:"Spade N140",years:"2012-2020",gen:"N140",engine:"1.3-1.5 л R4, до 109 л.с.",engineNumber:"1NZ-FE-289003",drive:"Передний",fuelSystem:"MPI",injection:"VVT-i, близнец Porte"},
+  {cat:"JDM-минивэны и компактвэны",name:"bB N30",years:"2000-2005",gen:"N30",engine:"1.3-1.5 л R4, до 110 л.с.",engineNumber:"1NZ-FE-290001",drive:"Передний / полный",fuelSystem:"MPI",injection:"VVT-i, кубический хэтчбек"},
+  {cat:"JDM-минивэны и компактвэны",name:"bB N40",years:"2006-2016",gen:"N40",engine:"1.3-1.5 л R4, до 109 л.с.",engineNumber:"1NZ-FE-290002",drive:"Передний / полный",fuelSystem:"MPI",injection:"VVT-i"},
+  {cat:"JDM-премиум и люкс",name:"Brevis X120",years:"2001-2004",gen:"X120",engine:"2.0-2.5 л R6, до 220 л.с.",engineNumber:"1JZ-FSE-291001",drive:"Задний / полный",fuelSystem:"D-4",injection:"Прямой D-4"},
+  {cat:"JDM-премиум и люкс",name:"Progres X120",years:"2001-2007",gen:"X120",engine:"2.0-2.5 л R6, до 220 л.с.",engineNumber:"1JZ-FSE-291002",drive:"Задний / полный",fuelSystem:"D-4",injection:"Прямой D-4"},
+  {cat:"JDM-премиум и люкс",name:"Century G20",years:"1967-1997",gen:"G20",engine:"3.0-4.0 л V6/V8, до 260 л.с.",engineNumber:"5V-FE-292001",drive:"Задний",fuelSystem:"EFI",injection:"Флагман"},
+  {cat:"JDM-премиум и люкс",name:"Century G50",years:"1997-2018",gen:"G50",engine:"4.0-5.0 л V8/V12, до 280 л.с.",engineNumber:"1GZ-FE-292002",drive:"Задний",fuelSystem:"MPI",injection:"Единственный V12 Toyota"},
+  {cat:"JDM-премиум и люкс",name:"Century G70",years:"2018-2026",gen:"G70",engine:"3.5 л V6 Hybrid, до 425 л.с.",engineNumber:"V35A-FTS-292003",drive:"Задний / полный",fuelSystem:"D-4S",injection:"Гибрид, флагман"},
+  {cat:"JDM-премиум и люкс",name:"Century SUV",years:"2023-2026",gen:"G80",engine:"3.5 л V6 TT Hybrid, до 415 л.с.",engineNumber:"V35A-FTS-292004",drive:"Полный",fuelSystem:"D-4S",injection:"Люксовый SUV"},
+  {cat:"Пикапы и большие внедорожники",name:"Sequoia U20",years:"2000-2007",gen:"U20",engine:"4.7 л V8, 240-276 л.с.",engineNumber:"2UZ-FE-300001",drive:"Задний / полный",fuelSystem:"MPI",injection:"Большой SUV"},
+  {cat:"Пикапы и большие внедорожники",name:"Sequoia U30",years:"2007-2022",gen:"U30",engine:"4.7-5.7 л V8, до 381 л.с.",engineNumber:"3UR-FE-300002",drive:"Задний / полный",fuelSystem:"MPI",injection:"Dual VVT-i"},
+  {cat:"Пикапы и большие внедорожники",name:"Sequoia U70",years:"2023-2026",gen:"U70",engine:"3.5 л V6 TT Hybrid, до 437 л.с.",engineNumber:"V35A-FTS-300003",drive:"Полный",fuelSystem:"D-4S",injection:"i-Force Max"},
+  {cat:"Пикапы и большие внедорожники",name:"Tundra X10",years:"1999-2006",gen:"X10",engine:"3.4-4.7 л V6/V8, до 276 л.с.",engineNumber:"2UZ-FE-301001",drive:"Задний / полный",fuelSystem:"MPI",injection:"Пикап"},
+  {cat:"Пикапы и большие внедорожники",name:"Tundra X30",years:"2006-2013",gen:"X30",engine:"4.0-5.7 л V6/V8, до 381 л.с.",engineNumber:"3UR-FE-301002",drive:"Задний / полный",fuelSystem:"MPI",injection:"Dual VVT-i"},
+  {cat:"Пикапы и большие внедорожники",name:"Tundra X50",years:"2013-2021",gen:"X50",engine:"4.6-5.7 л V8, до 381 л.с.",engineNumber:"3UR-FE-301003",drive:"Задний / полный",fuelSystem:"MPI",injection:"Dual VVT-i"},
+  {cat:"Пикапы и большие внедорожники",name:"Tundra X70",years:"2022-2026",gen:"X70",engine:"3.5 л V6 TT Hybrid, до 437 л.с.",engineNumber:"V35A-FTS-301004",drive:"Задний / полный",fuelSystem:"D-4S",injection:"i-Force Max"},
+  {cat:"Пикапы и большие внедорожники",name:"FJ Cruiser GS10",years:"2006-2023",gen:"GS10",engine:"4.0 л V6, 239 л.с.",engineNumber:"1GR-FE-302001",drive:"Задний / полный",fuelSystem:"MPI",injection:"Ретро-внедорожник"},
+  {cat:"Пикапы и большие внедорожники",name:"Fortuner AN50",years:"2004-2011",gen:"AN50",engine:"2.7-4.0 л R4/V6 / 3.0 D-4D",engineNumber:"1KD-FTV-303001",drive:"Задний / полный",fuelSystem:"MPI/Common Rail",injection:"Пьезо-форсунки"},
+  {cat:"Пикапы и большие внедорожники",name:"Fortuner AN150",years:"2011-2015",gen:"AN150",engine:"2.7-4.0 л R4/V6 / 3.0 D-4D",engineNumber:"1KD-FTV-303002",drive:"Задний / полный",fuelSystem:"MPI/Common Rail",injection:"Пьезо-форсунки"},
+  {cat:"Пикапы и большие внедорожники",name:"Fortuner AN160",years:"2015-2026",gen:"AN160",engine:"2.7-4.0 л R4/V6 / 2.8 D-4D",engineNumber:"1GD-FTV-303003",drive:"Задний / полный",fuelSystem:"MPI/Common Rail",injection:"Пьезо-форсунки"},
+  {cat:"Пикапы и большие внедорожники",name:"Innova AN10",years:"2004-2015",gen:"AN10",engine:"2.0-2.7 л R4 / 2.5 D-4D",engineNumber:"2KD-FTV-304001",drive:"Задний / полный",fuelSystem:"MPI/Common Rail",injection:"Минивэн"},
+  {cat:"Пикапы и большие внедорожники",name:"Innova AN140",years:"2015-2026",gen:"AN140",engine:"2.0-2.7 л R4 / 2.4-2.8 D-4D",engineNumber:"2GD-FTV-304002",drive:"Задний / полный",fuelSystem:"MPI/Common Rail",injection:"Пьезо-форсунки"},
+  {cat:"Пикапы и большие внедорожники",name:"Rush F700",years:"2006-2017",gen:"F700",engine:"1.5 л R4, 109 л.с.",engineNumber:"3SZ-VE-305001",drive:"Задний / полный",fuelSystem:"MPI",injection:"VVT-i"},
+  {cat:"Пикапы и большие внедорожники",name:"Rush J200",years:"2017-2023",gen:"J200",engine:"1.5 л R4, 104 л.с.",engineNumber:"2NR-VE-305002",drive:"Задний / полный",fuelSystem:"MPI",injection:"Dual VVT-i"},
+  {cat:"Пикапы и большие внедорожники",name:"Raize A200",years:"2019-2026",gen:"A200",engine:"1.0 л R3 Turbo, 98 л.с.",engineNumber:"1KR-VET-306001",drive:"Передний / полный",fuelSystem:"Прямой",injection:"Турбо"},
+  {cat:"Пикапы и большие внедорожники",name:"Corolla Cross ZVG10",years:"2020-2026",gen:"ZVG10",engine:"1.8 / 2.0 Hybrid, до 196 л.с.",engineNumber:"2ZR-FXE-307001",drive:"Передний / полный",fuelSystem:"D-4S",injection:"Dynamic Force Hybrid"},
+  {cat:"Пикапы и большие внедорожники",name:"Venza XU10",years:"2008-2015",gen:"XU10",engine:"2.7-3.5 л R4/V6, до 268 л.с.",engineNumber:"1AR-FE-308001",drive:"Передний / полный",fuelSystem:"MPI",injection:"Dual VVT-i"},
+  {cat:"Пикапы и большие внедорожники",name:"Venza XU40",years:"2020-2026",gen:"XU40",engine:"2.5 / 2.5 Hybrid, до 222 л.с.",engineNumber:"A25A-FXS-308002",drive:"Передний / полный",fuelSystem:"D-4S",injection:"Гибрид"},
+  {cat:"Пикапы и большие внедорожники",name:"Sienna XL10",years:"1997-2003",gen:"XL10",engine:"3.0 л V6, 200 л.с.",engineNumber:"1MZ-FE-309001",drive:"Передний / полный",fuelSystem:"MPI",injection:"Минивэн"},
+  {cat:"Пикапы и большие внедорожники",name:"Sienna XL20",years:"2003-2010",gen:"XL20",engine:"3.3 л V6, 230 л.с.",engineNumber:"3MZ-FE-309002",drive:"Передний / полный",fuelSystem:"MPI",injection:"VVT-i"},
+  {cat:"Пикапы и большие внедорожники",name:"Sienna XL30",years:"2010-2020",gen:"XL30",engine:"2.7-3.5 л R4/V6, до 266 л.с.",engineNumber:"2GR-FE-309003",drive:"Передний / полный",fuelSystem:"MPI",injection:"Dual VVT-i"},
+  {cat:"Пикапы и большие внедорожники",name:"Sienna XL40",years:"2021-2026",gen:"XL40",engine:"2.5 л R4 Hybrid, 245 л.с.",engineNumber:"A25A-FXS-309004",drive:"Передний / полный",fuelSystem:"D-4S",injection:"Гибрид"},
+  {cat:"Пикапы и большие внедорожники",name:"Urban Cruiser P10",years:"2008-2014",gen:"P10",engine:"1.3-1.5 л R4, до 100 л.с.",engineNumber:"2NZ-FE-310001",drive:"Передний / полный",fuelSystem:"MPI",injection:"VVT-i"},
+  {cat:"Пикапы и большие внедорожники",name:"Urban Cruiser P90",years:"2014-2020",gen:"P90",engine:"1.3-1.5 л R4, до 109 л.с.",engineNumber:"1NZ-FE-310002",drive:"Передний / полный",fuelSystem:"MPI",injection:"VVT-i"},
+  {cat:"Пикапы и большие внедорожники",name:"Hiace H100",years:"1989-2004",gen:"H100",engine:"2.0-3.0 л R4 / 2.5 D",engineNumber:"2L-311001",drive:"Задний / полный",fuelSystem:"Карб./ТНВД",injection:"Коммерческий"},
+  {cat:"Пикапы и большие внедорожники",name:"Hiace H200",years:"2004-2019",gen:"H200",engine:"2.0-2.7 л R4 / 3.0 D-4D",engineNumber:"1KD-FTV-311002",drive:"Задний / полный",fuelSystem:"MPI/Common Rail",injection:"Пьезо-форсунки"},
+  {cat:"Пикапы и большие внедорожники",name:"Hiace H300",years:"2019-2026",gen:"H300",engine:"2.0-2.7 л R4 / 2.8 D-4D",engineNumber:"1GD-FTV-311003",drive:"Задний / полный",fuelSystem:"MPI/Common Rail",injection:"Пьезо-форсунки"},
+  {cat:"Пикапы и большие внедорожники",name:"Granvia H10",years:"1995-2002",gen:"H10",engine:"2.7-3.4 л R4/V6 / 3.0 D",engineNumber:"5VZ-FE-312001",drive:"Задний / полный",fuelSystem:"MPI",injection:"Люксовый минивэн"},
+  {cat:"Пикапы и большие внедорожники",name:"Regius H10",years:"1997-2004",gen:"H10",engine:"2.7-3.4 л R4/V6 / 3.0 D",engineNumber:"5VZ-FE-313001",drive:"Задний / полный",fuelSystem:"MPI",injection:"Близнец Granvia"},
+  {cat:"Минивэны",name:"Estima / Previa XR20",years:"1990-2000",gen:"XR20",engine:"2.4 л R4, до 135 л.с.",engineNumber:"2TZ-FE-600001",drive:"Передний / полный",fuelSystem:"MPI",injection:"Электронный"},
+  {cat:"Минивэны",name:"Estima / Previa XR30",years:"2000-2006",gen:"XR30",engine:"2.4 л R4, до 156 л.с.",engineNumber:"2AZ-FE-601001",drive:"Передний / полный",fuelSystem:"MPI",injection:"VVT-i"},
+  {cat:"Минивэны",name:"Estima Lucida XR10",years:"1992-2000",gen:"XR10",engine:"2.2 л R4, до 135 л.с.",engineNumber:"3S-FE-602001",drive:"Передний / полный",fuelSystem:"MPI",injection:"Компактный минивэн"},
+  {cat:"Минивэны",name:"Estima Emina XR10",years:"1992-2000",gen:"XR10",engine:"2.2 л R4, до 135 л.с.",engineNumber:"3S-FE-602002",drive:"Передний / полный",fuelSystem:"MPI",injection:"Близнец Lucida"},
+  {cat:"Минивэны",name:"Estima Taras XR10",years:"1992-2000",gen:"XR10",engine:"2.2 л R4, до 135 л.с.",engineNumber:"3S-FE-602003",drive:"Передний / полный",fuelSystem:"MPI",injection:"Близнец Lucida"},
+  {cat:"Минивэны",name:"Alphard / Vellfire AH10",years:"2002-2008",gen:"AH10",engine:"2.4-3.5 л R4/V6, до 280 л.с.",engineNumber:"2GR-FE-610001",drive:"Передний / полный",fuelSystem:"MPI",injection:"Dual VVT-i"},
+  {cat:"Минивэны",name:"Alphard / Vellfire AH20",years:"2008-2015",gen:"AH20",engine:"2.4-3.5 л R4/V6, до 275 л.с.",engineNumber:"2GR-FE-611001",drive:"Передний / полный",fuelSystem:"MPI",injection:"Dual VVT-i"},
+  {cat:"Минивэны",name:"Alphard / Vellfire AH30",years:"2015-2023",gen:"AH30",engine:"2.5 / 3.5 V6 / 2.5 Hybrid",engineNumber:"2GR-FKS-612001",drive:"Передний / полный",fuelSystem:"D-4S",injection:"Прямой + распр."},
+  {cat:"Минивэны",name:"Alphard / Vellfire AH40",years:"2023-2026",gen:"AH40",engine:"2.4T / 2.5 Hybrid, 352 л.с.",engineNumber:"A25A-FXS-613001",drive:"Передний / полный",fuelSystem:"D-4S",injection:"Гибрид"},
+  {cat:"Минивэны",name:"Noah / Voxy R70",years:"2014-2021",gen:"R70",engine:"1.8 / 2.0 Hybrid, до 140 л.с.",engineNumber:"2ZR-FXE-620001",drive:"Передний / полный",fuelSystem:"MPI",injection:"Гибрид"},
+  {cat:"Минивэны",name:"Noah / Voxy R90",years:"2022-2026",gen:"R90",engine:"1.8 / 2.0 Hybrid, до 152 л.с.",engineNumber:"M20A-FXS-621001",drive:"Передний / полный",fuelSystem:"D-4S",injection:"Dynamic Force Hybrid"},
+  {cat:"JDM-легенды",name:"Mark II X100",years:"1996-2000",gen:"X100",engine:"2.0-2.5 л R6, до 280 л.с.",engineNumber:"1JZ-GTE-200001",drive:"Задний",fuelSystem:"MPI",injection:"Twin-Turbo"},
+  {cat:"JDM-легенды",name:"Mark II X110",years:"2000-2004",gen:"X110",engine:"2.0-2.5 л R6, до 280 л.с.",engineNumber:"1JZ-GTE-201001",drive:"Задний / полный",fuelSystem:"MPI",injection:"VVT-i"},
+  {cat:"JDM-легенды",name:"Chaser X100",years:"1996-2001",gen:"X100",engine:"2.5 л R6 Twin-Turbo, 280 л.с.",engineNumber:"1JZ-GTE-210001",drive:"Задний",fuelSystem:"MPI",injection:"Twin-Turbo"},
+  {cat:"JDM-легенды",name:"Cresta X100",years:"1996-2001",gen:"X100",engine:"2.5 л R6 Twin-Turbo, 280 л.с.",engineNumber:"1JZ-GTE-220001",drive:"Задний",fuelSystem:"MPI",injection:"Twin-Turbo"},
+  {cat:"JDM-легенды",name:"AE86 Sprinter Trueno",years:"1983-1987",gen:"AE86",engine:"1.6 л R4, 130 л.с.",engineNumber:"4A-GE-230001",drive:"Задний",fuelSystem:"EFI",injection:"Высокооборотный"},
+  {cat:"JDM-легенды",name:"Altezza SXE10",years:"1998-2005",gen:"XE10",engine:"2.0-3.0 л R6, до 220 л.с.",engineNumber:"1JZ-FSE-240001",drive:"Задний",fuelSystem:"D-4",injection:"Прямой D-4"},
+  {cat:"Спорткары",name:"Supra A70",years:"1986-1993",gen:"A70",engine:"2.0-3.0 л R6, до 270 л.с.",engineNumber:"7M-GTE-300001",drive:"Задний",fuelSystem:"MPI",injection:"Turbo"},
+  {cat:"Спорткары",name:"Supra A80",years:"1993-2002",gen:"A80",engine:"3.0 л R6 Twin-Turbo, 330 л.с.",engineNumber:"2JZ-GTE-301001",drive:"Задний",fuelSystem:"MPI",injection:"Twin-Turbo"},
+  {cat:"Спорткары",name:"Supra A90 GR",years:"2019-2026",gen:"A90/J29",engine:"3.0 л R6 Turbo, 340-387 л.с.",engineNumber:"B58B30M1-302001",drive:"Задний / полный",fuelSystem:"Прямой",injection:"TwinPower Turbo"},
+  {cat:"Спорткары",name:"Celica T200",years:"1993-1999",gen:"T200",engine:"1.8-2.0 л R4, до 190 л.с.",engineNumber:"3S-GTE-310001",drive:"Передний / полный",fuelSystem:"MPI",injection:"Turbo"},
+  {cat:"Спорткары",name:"MR2 W20",years:"1989-1999",gen:"SW20",engine:"2.0 л R4 Turbo, 245 л.с.",engineNumber:"3S-GTE-320001",drive:"Среднемоторный",fuelSystem:"MPI",injection:"Turbo"},
+  {cat:"Спорткары",name:"MR2 W30 Spyder",years:"1999-2007",gen:"ZW30",engine:"1.8 л R4, 140 л.с.",engineNumber:"1ZZ-FE-321001",drive:"Среднемоторный",fuelSystem:"MPI",injection:"VVTL-i"},
+  {cat:"Спорткары",name:"GT86 / 86",years:"2012-2020",gen:"ZN6",engine:"2.0 л Boxer-4, 200 л.с.",engineNumber:"FA20-330001",drive:"Задний",fuelSystem:"DAIS",injection:"Прямой + распр."},
+  {cat:"Спорткары",name:"GR86",years:"2021-2026",gen:"ZN8",engine:"2.4 л Boxer-4, 234 л.с.",engineNumber:"FA24-331001",drive:"Задний",fuelSystem:"D-4S",injection:"Прямой + распр."},
+  {cat:"Спорткары",name:"GR Yaris",years:"2020-2026",gen:"XP210",engine:"1.6 л R3 Turbo, 261-272 л.с.",engineNumber:"G16E-GTS-340001",drive:"Полный",fuelSystem:"Прямой",injection:"Раллийный мотор"},
+  {cat:"Кроссоверы и внедорожники",name:"RAV4 XA10",years:"1994-2000",gen:"XA10",engine:"2.0 л R4, 120 л.с.",engineNumber:"3S-FE-400001",drive:"Передний / полный",fuelSystem:"MPI",injection:"Электронный"},
+  {cat:"Кроссоверы и внедорожники",name:"RAV4 XA20",years:"2000-2005",gen:"XA20",engine:"2.0-2.4 л R4, до 161 л.с.",engineNumber:"1AZ-FE-401001",drive:"Передний / полный",fuelSystem:"MPI",injection:"VVT-i"},
+  {cat:"Кроссоверы и внедорожники",name:"RAV4 XA30",years:"2005-2012",gen:"XA30",engine:"2.0-2.5 л R4, до 158 л.с.",engineNumber:"2AZ-FE-402001",drive:"Передний / полный",fuelSystem:"MPI",injection:"Dual VVT-i"},
+  {cat:"Кроссоверы и внедорожники",name:"RAV4 XA40",years:"2012-2018",gen:"XA40",engine:"2.0-2.5 л R4, до 180 л.с.",engineNumber:"6AR-FSE-403001",drive:"Передний / полный",fuelSystem:"D-4",injection:"Прямой"},
+  {cat:"Кроссоверы и внедорожники",name:"RAV4 XA50",years:"2018-2026",gen:"XA50",engine:"2.0 / 2.5 / 2.5 Hybrid",engineNumber:"A25A-FKS-404001",drive:"Передний / полный",fuelSystem:"D-4S",injection:"Прямой + распр."},
+  {cat:"Кроссоверы и внедорожники",name:"Land Cruiser 80",years:"1990-1997",gen:"J80",engine:"4.2 л R6 дизель / 4.5 л R6",engineNumber:"1HD-FTE-500001",drive:"Полный",fuelSystem:"ТНВД/MPI",injection:"Турбодизель"},
+  {cat:"Кроссоверы и внедорожники",name:"Land Cruiser 100",years:"1998-2007",gen:"J100",engine:"4.2 л R6 турбодизель / 4.7 л V8",engineNumber:"1HD-FTE-501001",drive:"Полный",fuelSystem:"ТНВД/MPI",injection:"Электронный"},
+  {cat:"Кроссоверы и внедорожники",name:"Land Cruiser 200",years:"2007-2021",gen:"J200",engine:"4.6 л V8 / 4.5 л V8 D-4D",engineNumber:"1UR-FE-502001",drive:"Полный",fuelSystem:"MPI/Common Rail",injection:"Пьезо-форсунки"},
+  {cat:"Кроссоверы и внедорожники",name:"Land Cruiser 300",years:"2021-2026",gen:"J300",engine:"3.5 л V6 Twin-Turbo, 415 л.с.",engineNumber:"V35A-FTS-503001",drive:"Полный",fuelSystem:"D-4S",injection:"Би-турбо"},
+  {cat:"Кроссоверы и внедорожники",name:"Prado 90",years:"1996-2002",gen:"J90",engine:"2.7-3.4 л R4/V6, до 185 л.с.",engineNumber:"5VZ-FE-510001",drive:"Полный",fuelSystem:"MPI",injection:"Электронный"},
+  {cat:"Кроссоверы и внедорожники",name:"Prado 120",years:"2002-2009",gen:"J120",engine:"2.7-4.0 л R4/V6 / 3.0 D-4D",engineNumber:"1GR-FE-511001",drive:"Полный",fuelSystem:"MPI/Common Rail",injection:"Пьезо-форсунки"},
+  {cat:"Кроссоверы и внедорожники",name:"Prado 150",years:"2009-2023",gen:"J150",engine:"2.7-4.0 л / 2.8 D-4D",engineNumber:"1GD-FTV-512001",drive:"Полный",fuelSystem:"MPI/Common Rail",injection:"Пьезо-форсунки"},
+  {cat:"Кроссоверы и внедорожники",name:"Prado 250",years:"2023-2026",gen:"J250",engine:"2.8 D / 2.4T Hybrid",engineNumber:"1GD-FTV-513001",drive:"Полный",fuelSystem:"Common Rail/D-4S",injection:"Гибрид"},
+  {cat:"Кроссоверы и внедорожники",name:"Hilux 7-е поколение",years:"2005-2015",gen:"AN10/20/30",engine:"2.5-3.0 D-4D, до 171 л.с.",engineNumber:"1KD-FTV-520001",drive:"Задний / полный",fuelSystem:"Common Rail",injection:"Турбодизель"},
+  {cat:"Кроссоверы и внедорожники",name:"Hilux 8-е поколение",years:"2015-2026",gen:"AN110+",engine:"2.4-2.8 D-4D, до 204 л.с.",engineNumber:"2GD-FTV-521001",drive:"Задний / полный",fuelSystem:"Common Rail",injection:"Турбодизель"},
+  {cat:"Кроссоверы и внедорожники",name:"Highlander XU20",years:"2000-2007",gen:"XU20",engine:"2.4-3.3 л R4/V6, до 230 л.с.",engineNumber:"3MZ-FE-530001",drive:"Передний / полный",fuelSystem:"MPI",injection:"VVT-i"},
+  {cat:"Кроссоверы и внедорожники",name:"Highlander XU50",years:"2013-2019",gen:"XU50",engine:"2.7-3.5 л R4/V6, до 249 л.с.",engineNumber:"2GR-FE-531001",drive:"Передний / полный",fuelSystem:"MPI",injection:"Dual VVT-i"},
+  {cat:"Кроссоверы и внедорожники",name:"Highlander XU70",years:"2019-2026",gen:"XU70",engine:"2.0T / 2.5 / 2.5 Hybrid",engineNumber:"A25A-FXS-532001",drive:"Передний / полный",fuelSystem:"D-4S",injection:"Гибрид"},
+  {cat:"Кроссоверы и внедорожники",name:"4Runner N210",years:"2009-2026",gen:"N280",engine:"2.7-4.0 л R4/V6, до 278 л.с.",engineNumber:"1GR-FE-540001",drive:"Задний / полный",fuelSystem:"MPI",injection:"Dual VVT-i"},
+  {cat:"Кроссоверы и внедорожники",name:"Harrier XU60",years:"2013-2020",gen:"XU60",engine:"2.0-2.5 / 2.5 Hybrid",engineNumber:"6AR-FSE-550001",drive:"Передний / полный",fuelSystem:"D-4S",injection:"Прямой"},
+  {cat:"Кроссоверы и внедорожники",name:"Harrier XU80",years:"2020-2026",gen:"XU80",engine:"2.0 / 2.5 Hybrid, до 222 л.с.",engineNumber:"A25A-FXS-551001",drive:"Передний / полный",fuelSystem:"D-4S",injection:"Гибрид"},
+  {cat:"Кроссоверы и внедорожники",name:"C-HR AX10",years:"2016-2026",gen:"AX10",engine:"1.2T / 1.8 / 2.0 Hybrid",engineNumber:"8NR-FTS-560001",drive:"Передний / полный",fuelSystem:"D-4S/MPI",injection:"Турбо / гибрид"},
+  {cat:"Кроссоверы и внедорожники",name:"Yaris Cross XP210",years:"2020-2026",gen:"XP210",engine:"1.5 / 1.5 Hybrid, до 130 л.с.",engineNumber:"M15A-FXE-570001",drive:"Передний / полный",fuelSystem:"D-4S",injection:"Гибрид"},
+  {cat:"Гибриды и электро",name:"Prius XW10",years:"1997-2003",gen:"XW10",engine:"1.5 л R4 + электро, 72 л.с.",engineNumber:"1NZ-FXE-700001",drive:"Передний",fuelSystem:"MPI",injection:"Первый гибрид"},
+  {cat:"Гибриды и электро",name:"Prius XW20",years:"2003-2009",gen:"XW20",engine:"1.5 л R4 + электро, 110 л.с.",engineNumber:"1NZ-FXE-701001",drive:"Передний",fuelSystem:"MPI",injection:"Hybrid Synergy Drive"},
+  {cat:"Гибриды и электро",name:"Prius XW30",years:"2009-2015",gen:"XW30",engine:"1.8 л R4 + электро, 136 л.с.",engineNumber:"2ZR-FXE-702001",drive:"Передний",fuelSystem:"MPI",injection:"Hybrid Synergy Drive"},
+  {cat:"Гибриды и электро",name:"Prius XW40",years:"2015-2022",gen:"XW40",engine:"1.8 л R4 + электро, 122 л.с.",engineNumber:"2ZR-FXE-703001",drive:"Передний / полный",fuelSystem:"MPI",injection:"Гибрид 4-го пок."},
+  {cat:"Гибриды и электро",name:"Prius XW60",years:"2022-2026",gen:"XW60",engine:"2.0 л R4 + электро, 196 л.с.",engineNumber:"M20A-FXS-704001",drive:"Передний / полный",fuelSystem:"D-4S",injection:"Гибрид 5-го пок."},
+  {cat:"Гибриды и электро",name:"bZ4X",years:"2022-2026",gen:"EA10",engine:"Электромотор, 204-469 л.с.",engineNumber:"EV-M-800001",drive:"Передний / полный",fuelSystem:"Электрическая",injection:"Инвертор + электро"},
+  {cat:"Гибриды и электро",name:"Mirai",years:"2014-2026",gen:"XV10/XV20",engine:"Водородный топливный элемент",engineNumber:"FC-900001",drive:"Задний / полный",fuelSystem:"FCEV",injection:"Водородные форсунки"}
+],
+"Lexus":[
+  {name:"RX 300",years:"1998-2003",gen:"XU10",engine:"3.0 л V6, 223 л.с.",engineNumber:"1MZ-FE-334455",drive:"Полный",fuelSystem:"MPI",injection:"Электронный"},
+  {name:"RX 350",years:"2006-2026",gen:"XU30-50",engine:"3.5 л V6, 277-311 л.с.",engineNumber:"2GR-FKS-334456",drive:"Полный",fuelSystem:"D-4S",injection:"Прямой + распр."},
+  {name:"LX 600",years:"2021-2026",gen:"J300",engine:"3.5 л V6 TT, 415 л.с.",engineNumber:"V35A-FTS-998879",drive:"Полный",fuelSystem:"Прямой",injection:"Би-турбо"}
+],
+"BMW":[{name:"3 Series G20",years:"2019-2026",gen:"G20",engine:"3.0 л R6, до 510 л.с.",engineNumber:"S58B30-556681",drive:"Полный",fuelSystem:"Прямой",injection:"Би-турбо"}],
+"Mercedes-Benz":[{name:"S-Class W223",years:"2020-2026",gen:"W223",engine:"2.9-6.0 л R6/V8",engineNumber:"M256-112235",drive:"Полный",fuelSystem:"Прямой",injection:"PHEV"}],
+"Lada":[{name:"Vesta",years:"2015-2026",gen:"ВАЗ-2180",engine:"1.6-1.8 л R4",engineNumber:"21179-998882",drive:"Передний",fuelSystem:"MPI",injection:"Итэлма М86"}]
+};
+
+const toyotaEngines = [
+  {family:"A",code:"4A-GE",type:"benzin",years:"1983-2002",volume:"1.6 л",power:"105-165 л.с.",desc:"Легендарный высокооборотный DOHC 20-клапанный",models:["AE86 Sprinter Trueno","Corolla GT-S","Celica","MR2 W20"]},
+  {family:"A",code:"4A-FE",type:"benzin",years:"1988-2002",volume:"1.6 л",power:"105-115 л.с.",desc:"Экономичный DOHC 16-клапанный с VVT",models:["Corolla E100","Corolla E110","Sprinter E90","Sprinter E100","Sprinter Carib E90","Sprinter Carib E100","Caldina T190","Corona / Carina E T190"]},
+  {family:"A",code:"5A-FE",type:"benzin",years:"1989-2001",volume:"1.5 л",power:"100-105 л.с.",desc:"Экономичный 16-клапанный",models:["Corolla E100","Sprinter Cielo","Sprinter Marino"]},
+  {family:"A",code:"7A-FE",type:"benzin",years:"1990-2002",volume:"1.8 л",power:"115-125 л.с.",desc:"Увеличенный объём, надёжный",models:["Corolla E110","Sprinter E110","Sprinter Carib E110"]},
+  {family:"E",code:"4E-FE",type:"benzin",years:"1989-1999",volume:"1.3 л",power:"85-91 л.с.",desc:"Компактный DOHC 16-клапанный",models:["Sprinter E100","Sprinter E100 1.3","Sprinter E110","Sprinter E110 1.3","Spacio E110"]},
+  {family:"E",code:"5E-FE",type:"benzin",years:"1989-1999",volume:"1.3 л",power:"82-100 л.с.",desc:"Улучшенная версия 4E-FE",models:["Sprinter E110 рестайл","Spacio E110"]},
+  {family:"E",code:"5E-FHE",type:"benzin",years:"1992-1995",volume:"1.3 л",power:"115 л.с.",desc:"Высокооборотный, 20 клапанов",models:["Sprinter E100"]},
+  {family:"S",code:"1S",type:"benzin",years:"1982-1987",volume:"1.8 л",power:"90-105 л.с.",desc:"1-е поколение, SOHC/DOHC",models:["Vista V10"]},
+  {family:"S",code:"2S",type:"benzin",years:"1984-1990",volume:"2.0 л",power:"115-140 л.с.",desc:"2-е поколение, SOHC/DOHC",models:["Camry V20"]},
+  {family:"S",code:"3S",type:"benzin",years:"1986-2007",volume:"2.0 л",power:"116-260 л.с.",desc:"3-е поколение, легенда (FE, GE, GTE, FSE)",models:["Camry V20","Vista V20","Vista V30","Vista V40","Carina ED T150","Carina ED T160","Carina ED T180","Carina ED T200","Caldina T190","Caldina T196","Caldina T196 рестайл","Caldina T240 GT-FOUR","Celica T200","MR2 W20","RAV4 XA10","Corona / Carina E T190","Ipsum M10","Gaia M10","Nadia M10","Estima Lucida XR10","Estima Emina XR10","Estima Taras XR10"]},
+  {family:"S",code:"4S",type:"benzin",years:"1989-1997",volume:"1.8 л",power:"105-125 л.с.",desc:"4-е поколение, компактный",models:["Camry V20","Vista V30"]},
+  {family:"S",code:"5S",type:"benzin",years:"1990-2001",volume:"2.2 л",power:"133-157 л.с.",desc:"5-е поколение, увеличенный объём",models:["Camry V20","Camry V30","Celica T200"]},
+  {family:"S",code:"6S",type:"benzin",years:"1996-2001",volume:"2.0 л",power:"125-140 л.с.",desc:"6-е поколение, редкий JDM",models:["Camry Gracia XV10","Caldina T196"]},
+  {family:"S",code:"7S",type:"benzin",years:"1998-2003",volume:"2.0 л",power:"125-145 л.с.",desc:"7-е поколение, финальное",models:["Camry Gracia XV10","Caldina T240","Nadia M10"]},
+  {family:"G",code:"1G",type:"benzin",years:"1980-2007",volume:"2.0 л R6",power:"135-210 л.с.",desc:"1-е поколение, рядная шестёрка (EU, GE, GTE, FE)",models:["Sprinter Ceres","Mark II X100","Mark II X110","Chaser X100","Cresta X100"]},
+  {family:"G",code:"2G",type:"benzin",years:"1984-1990",volume:"2.0 л R6",power:"140-185 л.с.",desc:"2-е поколение, турбо и атмосферный",models:["Mark II X100"]},
+  {family:"G",code:"3G",type:"benzin",years:"1986-1990",volume:"2.0 л R6",power:"140-185 л.с.",desc:"3-е поколение, только DOHC",models:["Mark II X100"]},
+  {family:"G",code:"4G",type:"benzin",years:"1986-1990",volume:"2.0 л R6",power:"140 л.с.",desc:"4-е поколение, редкий",models:["Mark II X100"]},
+  {family:"G",code:"5G",type:"benzin",years:"1990-2007",volume:"2.5 л R6",power:"170-200 л.с.",desc:"5-е поколение, 2.5 л (FE, FSE)",models:["Mark II X100","Mark II X110","Chaser X100","Cresta X100","Crown S150","Altezza SXE10"]},
+  {family:"G",code:"6G",type:"benzin",years:"1990-2007",volume:"2.0 л R6",power:"160 л.с.",desc:"6-е поколение, 2.0 л",models:["Crown S150","Mark II X100"]},
+  {family:"G",code:"7G",type:"benzin",years:"1990-2007",volume:"2.0 л R6",power:"160 л.с.",desc:"7-е поколение, 2.0 л",models:["Crown S150","Mark II X100"]},
+  {family:"JZ",code:"1JZ",type:"benzin",years:"1990-2007",volume:"2.5 л R6",power:"170-320 л.с.",desc:"Легенда: 1-е пок. (GE, GTE, FSE)",models:["Mark II X100","Mark II X110","Mark II Blit X110","Chaser X100","Cresta X100","Crown S150","Altezza SXE10","Brevis X120","Progres X120","Supra A70"]},
+  {family:"JZ",code:"2JZ",type:"benzin",years:"1991-2007",volume:"3.0 л R6",power:"220-330 л.с.",desc:"Легенда: 2-е пок. (GE, GTE)",models:["Supra A80","Crown S180"]},
+  {family:"MZ",code:"1MZ",type:"benzin",years:"1994-2006",volume:"3.0 л V6",power:"200-225 л.с.",desc:"1-е поколение V6 (FE, FTE)",models:["Camry V30","Camry Gracia XV10","Sienna XL10"]},
+  {family:"MZ",code:"2MZ",type:"benzin",years:"1997-2003",volume:"2.5 л V6",power:"200 л.с.",desc:"2-е поколение V6, компактное",models:["Camry Gracia XV10"]},
+  {family:"MZ",code:"3MZ",type:"benzin",years:"2003-2006",volume:"3.3 л V6",power:"225-230 л.с.",desc:"3-е поколение V6, VVT-i",models:["Highlander XU20","Sienna XL20"]},
+  {family:"AZ",code:"1AZ",type:"benzin",years:"2000-2009",volume:"2.0 л",power:"136-152 л.с.",desc:"1-е пок., алюминиевый блок, VVT-i (FE, FSE)",models:["Camry V40","RAV4 XA20","Avensis T250","Opa","Premio T240","Allion T240","Caldina T240"]},
+  {family:"AZ",code:"2AZ",type:"benzin",years:"2000-2013",volume:"2.4 л",power:"152-161 л.с.",desc:"2-е пок., увеличенный объем, СТРОГО АТМОСФЕРНЫЙ (FE, FXE)",models:["Camry V30","Camry V40","RAV4 XA20","RAV4 XA30","Estima XR30","Highlander XU20","Ipsum M20"]},
+  {family:"AR",code:"1AR",type:"benzin",years:"2008-2026",volume:"2.7 л",power:"188 л.с.",desc:"1-е пок. Dynamic Force, Dual VVT-i",models:["Venza XU10","Highlander XU50"]},
+  {family:"AR",code:"2AR",type:"benzin",years:"2008-2026",volume:"2.5 л",power:"178-181 л.с.",desc:"2-е пок., массовый (FE, FXE)",models:["Camry V50","Camry V60","RAV4 XA40","Highlander XU50","Venza XU10"]},
+  {family:"AR",code:"6AR",type:"benzin",years:"2013-2026",volume:"2.0 л",power:"165-180 л.с.",desc:"6-е пок., D-4S (FSE)",models:["RAV4 XA40","Harrier XU60"]},
+  {family:"AR",code:"8AR",type:"benzin-turbo",years:"2015-2026",volume:"2.0 л",power:"238-245 л.с.",desc:"8-е пок., Turbo D-4S (FTS)",models:["Crown S220"]},
+  {family:"ZR",code:"1ZR",type:"benzin",years:"2007-2026",volume:"1.6 л",power:"124-132 л.с.",desc:"1-е пок., Dual VVT-i",models:["Corolla E140/E150","Corolla Fielder E140","Allion T260","Premio T260","Verso AR20"]},
+  {family:"ZR",code:"2ZR",type:"benzin",years:"2007-2026",volume:"1.8 л",power:"132-147 л.с.",desc:"2-е пок., Valvematic (FE, FAE, FXE)",models:["Corolla E170","Corolla E210","Corolla Fielder E140 рестайл","Corolla Fielder E160","Corolla Fielder E160 рестайл","Allion T260 рестайл 1","Allion T260 рестайл 2","Allion T260 рестайл 3","Allion T260 рестайл 4","Premio T260","Corolla Rumion E150","Verso ZR20","Avensis T270"]},
+  {family:"ZR",code:"3ZR",type:"benzin",years:"2007-2026",volume:"2.0 л",power:"152-158 л.с.",desc:"3-е пок., Valvematic",models:["Avensis T270","Noah / Voxy R70"]},
+  {family:"NR",code:"1NR",type:"benzin",years:"2008-2026",volume:"1.33 л",power:"98-101 л.с.",desc:"1-е пок., 4 цил., Dual VVT-i",models:["Vitz P90","Vitz P130","Urban Cruiser P10"]},
+  {family:"NR",code:"2NR",type:"benzin",years:"2010-2026",volume:"1.5 л",power:"107-109 л.с.",desc:"2-е пок., 4 цил. (FE, FKE, FVE)",models:["Vitz P90","Platz P10","Belta P90","Rush F700","WiLL Vi N10","WiLL Cypha N20"]},
+  {family:"NR",code:"8NR",type:"benzin-turbo",years:"2015-2026",volume:"1.2 л",power:"116 л.с.",desc:"8-е пок., Turbo, прямой впрыск (FTS)",models:["C-HR AX10","Corolla E210"]},
+  {family:"GR",code:"1GR",type:"benzin",years:"2003-2026",volume:"4.0 л V6",power:"236-278 л.с.",desc:"1-е пок. V6, для внедорожников (FE, FKS)",models:["Prado 120","Prado 150","Land Cruiser 200","Hilux 7-е поколение","4Runner N210","FJ Cruiser GS10","Fortuner AN50","Fortuner AN150"]},
+  {family:"GR",code:"2GR",type:"benzin",years:"2005-2026",volume:"3.5 л V6",power:"266-311 л.с.",desc:"2-е пок. V6, массовый (FE, FKS, FXE, FSE)",models:["Camry V50","Camry V70","Highlander XU50","Highlander XU70","Alphard / Vellfire AH10","Alphard / Vellfire AH20","Alphard / Vellfire AH30","Sienna XL30"]},
+  {family:"GR",code:"3GR",type:"benzin",years:"2005-2026",volume:"3.0 л V6",power:"220-256 л.с.",desc:"3-е пок. V6, JDM (FSE)",models:["Crown S180"]},
+  {family:"GR",code:"4GR",type:"benzin",years:"2005-2026",volume:"2.5 л V6",power:"203-215 л.с.",desc:"4-е пок. V6, компактный (FSE)",models:["Crown S180"]},
+  {family:"KR",code:"1KR",type:"benzin",years:"2004-2026",volume:"1.0 л R3",power:"68-98 л.с.",desc:"1-е пок., 3 цилиндра (FE, VET)",models:["Raize A200"]},
+  {family:"ZZ",code:"1ZZ",type:"benzin",years:"1998-2007",volume:"1.8 л",power:"120-140 л.с.",desc:"1-е пок., алюминиевый блок, VVT-i (FE, FBE)",models:["Corolla E120","Corolla Fielder E120","Corolla Fielder E120 рестайл","Allion T240","Allion T240 рестайл","Premio T240","Sprinter E120","Corolla Spacio E120","Spacio E120","MR2 W30 Spyder","Isis M10","Vista V50"]},
+  {family:"ZZ",code:"2ZZ",type:"benzin",years:"1999-2007",volume:"1.8 л",power:"189-192 л.с.",desc:"2-е пок., VVTL-i (подъём клапанов)",models:["Corolla E120","Corolla Fielder E120 рестайл","Corolla RunX E120","WiLL VS N10","Celica T200"]},
+  {family:"NZ",code:"1NZ",type:"benzin",years:"1999-2026",volume:"1.5 л",power:"109-110 л.с.",desc:"1-е пок. (FE, FXE - гибрид)",models:["Vitz P10","Platz P10","bB N30","bB N40","Porte N10","Sienta P10","Sienta P80","Ractis N10","Urban Cruiser P10","Urban Cruiser P90","Prius XW10","Prius XW20","WiLL Vi N10","Spade N140"]},
+  {family:"NZ",code:"2NZ",type:"benzin",years:"2002-2013",volume:"1.3 л",power:"86-90 л.с.",desc:"2-е пок., уменьшенный 1NZ",models:["Vitz P90","Platz P10","Belta P90","Urban Cruiser P10","WiLL Vi N10","WiLL Cypha N20"]},
+  {family:"M",code:"M15A",type:"benzin",years:"2018-2026",volume:"1.5 л R3",power:"120 л.с.",desc:"Dynamic Force, 3 цилиндра (FKE, FXE)",models:["Yaris Cross XP210","Sienta XP210"]},
+  {family:"M",code:"M20A",type:"benzin",years:"2018-2026",volume:"2.0 л R4",power:"168-196 л.с.",desc:"Dynamic Force, прямой впрыск (FKS, FXS)",models:["C-HR AX10","Corolla E210","Corolla Cross ZVG10","Harrier XU80","Prius XW60","Noah / Voxy R90"]},
+  {family:"A25A",code:"A25A",type:"benzin",years:"2017-2026",volume:"2.5 л R4",power:"203-225 л.с.",desc:"Dynamic Force, D-4S, 41% КПД (FKS, FXS)",models:["Camry V70","Camry V80","RAV4 XA50","Highlander XU70","Alphard / Vellfire AH40","Sienna XL40","Venza XU40","Harrier XU80","Century G70","Century SUV","Tundra X70","Sequoia U70"]},
+  {family:"V35A",code:"V35A",type:"benzin-turbo",years:"2017-2026",volume:"3.5 л V6",power:"415-425 л.с.",desc:"Twin-Turbo, D-4S, флагман (FTS)",models:["Land Cruiser 300","Tundra X70","Sequoia U70","Century G70","Century SUV"]},
+  {family:"G16E",code:"G16E",type:"benzin-turbo",years:"2020-2026",volume:"1.6 л R3",power:"261-300 л.с.",desc:"Раллийный мотор, 4-клапанный (GTS)",models:["GR Yaris"]},
+  {family:"UR",code:"1UR",type:"benzin",years:"2006-2021",volume:"4.6 л V8",power:"309-318 л.с.",desc:"V8 Dual VVT-i",models:["Land Cruiser 200"]},
+  {family:"UR",code:"3UR",type:"benzin",years:"2007-2021",volume:"5.7 л V8",power:"367-381 л.с.",desc:"Большой V8 для пикапов",models:["Tundra X30","Tundra X50","Sequoia U30"]},
+  {family:"KD",code:"1KD",type:"diesel-turbo",years:"2003-2026",volume:"3.0 л R4",power:"163-190 л.с.",desc:"Common Rail, пьезо-форсунки (FTV)",models:["Hilux 7-е поколение","Hilux 8-е поколение","Prado 120","Prado 150","Fortuner AN50","Fortuner AN150","Hiace H200","Innova AN10"]},
+  {family:"KD",code:"2KD",type:"diesel-turbo",years:"2004-2015",volume:"2.5 л R4",power:"102-144 л.с.",desc:"Common Rail (FTV)",models:["Hilux 7-е поколение","Innova AN10","Fortuner AN50","Hiace H200"]},
+  {family:"GD",code:"1GD",type:"diesel-turbo",years:"2015-2026",volume:"2.8 л R4",power:"174-204 л.с.",desc:"Common Rail, Euro 5/6 (FTV)",models:["Hilux 8-е поколение","Prado 150","Prado 250","Fortuner AN160","Hiace H300"]},
+  {family:"GD",code:"2GD",type:"diesel-turbo",years:"2015-2026",volume:"2.4 л R4",power:"148-177 л.с.",desc:"Common Rail (FTV)",models:["Hilux 8-е поколение","Innova AN140","Fortuner AN160"]},
+  {family:"L",code:"2L/3L/5L",type:"diesel",years:"1979-2004",volume:"2.4-3.0 л R4",power:"72-110 л.с.",desc:"Старые атмосферные дизели",models:["Hiace H100"]},
+  {family:"HZ",code:"1HZ",type:"diesel",years:"1990-2007",volume:"4.2 л R6",power:"129 л.с.",desc:"Легендарный атмосферный дизель",models:["Land Cruiser 80"]},
+  {family:"HD",code:"1HD",type:"diesel-turbo",years:"1993-2007",volume:"4.2 л R6",power:"167-204 л.с.",desc:"Турбодизель, электронный ТНВД (FTE, FT)",models:["Land Cruiser 80","Land Cruiser 100"]}
+];
+
+const toyotaFamilies = {
+  'A':'Серия A — рядные 4-цилиндровые 1.3-1.8 л (4A, 5A, 7A)','E':'Серия E — рядные 4-цилиндровые 1.3 л (4E, 5E)',
+  'S':'Серия S — рядные 4-цилиндровые 1.8-2.2 л (1S-7S)','G':'Серия G — рядные 6-цилиндровые 2.0-2.5 л (1G-7G)',
+  'JZ':'Серия JZ — рядные 6-цилиндровые 2.5-3.0 л (легенда)','MZ':'Серия MZ — V6 2.5-3.3 л (1MZ-5MZ)',
+  'AZ':'Серия AZ — рядные 4-цилиндровые 2.0-2.4 л (1AZ, 2AZ)',
+  'AR':'Серия AR — рядные 4-цилиндровые 2.0-2.7 л (1AR, 2AR, 6AR, 8AR)',
+  'ZR':'Серия ZR — рядные 4-цилиндровые 1.2-2.0 л (1ZR-9ZR)',
+  'NR':'Серия NR — рядные 4-цилиндровые 1.2-1.5 л (1NR-9NR)','GR':'Серия GR — V6 2.5-4.0 л (1GR-9GR)',
+  'ZZ':'Серия ZZ — рядные 4-цилиндровые 1.4-1.8 л (1ZZ-4ZZ)','NZ':'Серия NZ — рядные 4-цилиндровые 1.3-1.5 л (1NZ-3NZ)',
+  'KR':'Серия KR — рядные 3-цилиндровые 1.0 л (1KR-3KR)',
+  'M':'Серия M — Dynamic Force 1.5-2.0 л (M15A, M20A)','A25A':'Серия A25A — Dynamic Force 2.5 л',
+  'V35A':'Серия V35A — V6 Twin-Turbo 3.5 л','UR':'Серия UR — V8 4.6-5.7 л (1UR-3UR)',
+  'G16E':'Серия G16E — 1.6 л R3 Turbo (раллийный)','KD':'Серия KD — дизельные D-4D 2.5-3.0 л',
+  'GD':'Серия GD — дизельные Common Rail 2.4-2.8 л','L':'Серия L — старые дизельные рядные 4-цилиндровые',
+  'HZ':'Серия HZ — дизельные рядные 6-цилиндровые','HD':'Серия HD — дизельные турбо рядные 6-цилиндровые'
+};
+const toyotaSuffixes = {
+  'F':'Экономичная версия (узкие углы клапанов, цепь ГРМ)','G':'DOHC (два распределительных вала)',
+  'E':'EFI (электронный распределенный впрыск топлива)','T':'Турбонаддув (Turbo)','Z':'Механический компрессор (Supercharger)',
+  'X':'Hybrid (гибридная силовая установка)','S':'Прямой впрыск (D-4 / D-4S)','R':'Версия для рынка США / переработанная',
+  'B':'Дизельная модификация','D':'Diesel (дизельная версия)','P':'Модификация P','H':'Высокая степень сжатия',
+  'N':'N-спецификация','K':'Технология Dynamic Force (высокий КПД)','V':'VVT-i (система изменения фаз)',
+  'L':'Облегчённая версия','A':'Valvematic (система изменения подъёма клапанов)'
+};
+
+function decodeToyotaEngine(code) {
+  const result = []; let rest = code;
+  if (/^\d/.test(rest)) { result.push({ code: rest[0], meaning: `Поколение: ${rest[0]}-е в семействе` }); rest = rest.slice(1); }
+  let family = null;
+  for (let len = 4; len >= 1; len--) { const candidate = rest.slice(0, len); if (toyotaFamilies[candidate]) { family = candidate; break; } }
+  if (!family) { const m = rest.match(/^([A-Z0-9]+?)(?=-|$)/); if (m) family = m[1]; }
+  if (family) { result.push({ code: family, meaning: toyotaFamilies[family] || `Семейство: ${family}` }); rest = rest.slice(family.length); }
+  if (rest.startsWith('-')) rest = rest.slice(1);
+  while (rest.length > 0) { const letter = rest[0]; if (/[A-Z]/.test(letter)) { result.push({ code: letter, meaning: toyotaSuffixes[letter] || `Модификация: ${letter}` }); } rest = rest.slice(1); }
+  return result;
+}
+
+function goToCar(modelName) {
+  const carsTab = document.querySelector('.tab[data-mode="cars"]');
+  if (currentMode !== 'cars') {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    carsTab.classList.add('active');
+    currentMode = 'cars';
+  }
+  selectedBrand = 'Toyota';
+  document.getElementById('leftTitle').textContent = 'Марки';
+  renderBrands();
+  document.querySelectorAll('.brand-item').forEach(el => {
+    el.classList.remove('active');
+    if (el.querySelector('span').textContent.includes('Toyota')) el.classList.add('active');
+  });
+  selectedDecade = 'all';
+  renderRightPanel();
+  const toyotaModels = cars['Toyota'];
+  let foundIdx = toyotaModels.findIndex(m => m.name === modelName);
+  if (foundIdx === -1) foundIdx = toyotaModels.findIndex(m => m.name.toLowerCase().includes(modelName.toLowerCase()) || modelName.toLowerCase().includes(m.name.toLowerCase()));
+  showToast(foundIdx !== -1 ? `🚗 Переход к: ${toyotaModels[foundIdx]?.name || modelName}` : `⚠️ Модель "${modelName}" не найдена в базе`);
+  if (foundIdx !== -1) {
+    setTimeout(() => {
+      const cards = document.querySelectorAll('.model-card');
+      cards.forEach(card => {
+        if (parseInt(card.dataset.idx) === foundIdx) {
+          card.classList.add('active');
+          selectModel(foundIdx, card);
+          setTimeout(() => document.getElementById('infoArea').scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+        }
+      });
+    }, 100);
+  }
+}
+
+function showToast(message) {
+  const existing = document.querySelector('.transition-toast');
+  if (existing) existing.remove();
+  const toast = document.createElement('div');
+  toast.className = 'transition-toast';
+  toast.textContent = message;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 3000);
+}
+
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.onclick = () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active')); tab.classList.add('active');
+    currentMode = tab.dataset.mode; selectedBrand = null;
+    if (currentMode === 'cars') {
+      document.getElementById('leftTitle').textContent = 'Марки'; renderBrands();
+      document.getElementById('rightPanel').innerHTML = '<div class="placeholder">← Выберите марку автомобиля</div>';
+    } else {
+      document.getElementById('leftTitle').textContent = 'Семейства ДВС'; renderEnginesSidebar(); renderEnginesPanel();
+    }
+  };
+});
+
+function renderBrands() {
+  const brandsEl = document.getElementById('brands'); brandsEl.innerHTML = '';
+  Object.keys(cars).forEach(brand => {
+    const div = document.createElement('div'); div.className = 'brand-item';
+    div.innerHTML = `<span>${brand}${brand === "Toyota" ? '<span class="toyota-badge">ТОП</span>' : ''}</span><span class="count">${cars[brand].length}</span>`;
+    div.onclick = () => selectBrand(brand, div); brandsEl.appendChild(div);
+  });
+}
+
+function selectBrand(brand, el) {
+  document.querySelectorAll('.brand-item').forEach(e => e.classList.remove('active')); el.classList.add('active');
+  selectedBrand = brand; selectedModelIdx = null; selectedDecade = "all"; renderRightPanel();
+}
+
+function getStartYear(yearsStr) { const m = yearsStr.match(/(\d{4})/); return m ? parseInt(m[1]) : 9999; }
+function inDecade(yearsStr, decade) { if (decade === "all") return true; return getStartYear(yearsStr) >= decade && getStartYear(yearsStr) < decade + 10; }
+
+function renderRightPanel() {
+  const models = cars[selectedBrand]; const isToyota = selectedBrand === "Toyota";
+  let html = `<h2>${selectedBrand} — модели (${models.length})</h2>`;
+  if (isToyota) {
+    html += `<div class="year-filter"><div class="year-btn active" data-decade="all">Все</div><div class="year-btn" data-decade="1980">80-е</div><div class="year-btn" data-decade="1990">90-е</div><div class="year-btn" data-decade="2000">00-е</div><div class="year-btn" data-decade="2010">10-е</div><div class="year-btn" data-decade="2020">20-е</div></div>`;
+  }
+  html += `<div id="modelsContainer"></div><div id="infoArea"></div>`;
+  document.getElementById('rightPanel').innerHTML = html;
+  if (isToyota) {
+    document.querySelectorAll('.year-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.year-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active');
+        selectedDecade = btn.dataset.decade === "all" ? "all" : parseInt(btn.dataset.decade); renderModelsList();
+      };
+    });
+  }
+  renderModelsList();
+}
+
+function renderModelsList() {
+  const models = cars[selectedBrand]; const isToyota = selectedBrand === "Toyota";
+  const container = document.getElementById('modelsContainer'); const infoArea = document.getElementById('infoArea'); infoArea.innerHTML = '';
+  if (isToyota) {
+    const filtered = models.filter(m => inDecade(m.years, selectedDecade)); const groups = {};
+    filtered.forEach(m => { if (!groups[m.cat]) groups[m.cat] = []; groups[m.cat].push({ ...m, realIdx: models.indexOf(m) }); });
+    if (filtered.length === 0) { container.innerHTML = `<div class="placeholder" style="padding:30px">Нет моделей</div>`; return; }
+    let html = '';
+    Object.keys(groups).forEach(cat => {
+      html += `<div class="category-title">${cat} (${groups[cat].length})</div><div class="models-grid">`;
+      groups[cat].forEach(m => { html += `<div class="model-card" data-idx="${m.realIdx}"><div class="name">${m.name}</div><div class="sub">${m.gen} · ${m.engine.split(',')[0]}</div><div class="years">${m.years}</div></div>`; });
+      html += `</div>`;
+    });
+    container.innerHTML = html;
+  } else {
+    let html = `<div class="models-grid">`;
+    models.forEach((m, idx) => { html += `<div class="model-card" data-idx="${idx}"><div class="name">${m.name}</div><div class="sub">${m.gen || ''} ${m.engine.split(',')[0]}</div><div class="years">${m.years}</div></div>`; });
+    container.innerHTML = html + `</div>`;
+  }
+  document.querySelectorAll('.model-card').forEach(card => { card.onclick = () => selectModel(parseInt(card.dataset.idx), card); });
+}
+
+function selectModel(idx, el) {
+  document.querySelectorAll('.model-card').forEach(e => e.classList.remove('active')); el.classList.add('active'); selectedModelIdx = idx;
+  const c = cars[selectedBrand][idx]; const engineInfo = decodeEngineNumber(c.engineNumber, selectedBrand);
+  const infoArea = document.getElementById('infoArea');
+  infoArea.innerHTML = `<div class="info-card"><h3>${selectedBrand} ${c.name}</h3><div class="meta">${c.gen ? 'Поколение: ' + c.gen + ' · ' : ''}${c.years}</div>
+    <div class="row"><span class="label">ДВС:</span><span class="value">${c.engine}</span></div>
+    <div class="row"><span class="label">Номер двигателя:</span><span class="value"><span class="engine-number" id="engineNumBtn">${c.engineNumber}</span><span class="click-hint">🔍 нажмите для расшифровки</span></span></div>
+    <div id="engineDecodeArea"></div>
+    <div class="row"><span class="label">Привод:</span><span class="value">${c.drive}</span></div>
+    <div class="row"><span class="label">Топливная система:</span><span class="value">${c.fuelSystem}</span></div>
+    <div class="row"><span class="label">Впрыск:</span><span class="value">${c.injection}</span></div></div>`;
+  document.getElementById('engineNumBtn').onclick = () => toggleDecode(engineInfo);
+  infoArea.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function toggleDecode(engineInfo) {
+  const area = document.getElementById('engineDecodeArea');
+  if (area.innerHTML) { area.innerHTML = ''; return; }
+  let html = `<div class="engine-decode"><div class="decode-title">🔍 Расшифровка номера двигателя</div><div class="decode-full">Полный номер: <strong>${engineInfo.fullNumber}</strong></div><div class="decode-code-line">Код двигателя: <strong>${engineInfo.code}</strong></div><div class="decode-parts">`;
+  engineInfo.decoded.forEach(part => { html += `<div class="decode-item"><span class="decode-code">${part.code}</span><span class="decode-meaning">${part.meaning}</span></div>`; });
+  if (engineInfo.fullNumber !== engineInfo.code) { const serial = engineInfo.fullNumber.replace(engineInfo.code + '-', ''); html += `<div class="decode-item"><span class="decode-code">${serial}</span><span class="decode-meaning">Серийный номер экземпляра (уникальный)</span></div>`; }
+  html += `</div></div>`; area.innerHTML = html;
+}
+
+function decodeEngineNumber(engineNumber, brand) {
+  let code = engineNumber; const parts = engineNumber.split('-');
+  if (parts.length > 1 && /^\d{5,}$/.test(parts[parts.length - 1])) { code = parts.slice(0, -1).join('-'); }
+  let decoded = (brand === 'Toyota' || brand === 'Lexus') ? decodeToyotaEngine(code) : [{ code: code, meaning: 'Код двигателя' }];
+  return { code, decoded, fullNumber: engineNumber };
+}
+
+function renderEnginesSidebar() {
+  const brandsEl = document.getElementById('brands'); const families = [...new Set(toyotaEngines.map(e => e.family))].sort();
+  let html = `<div class="brand-item ${engineTypeFilter === 'all' ? 'active' : ''}" data-filter="all"><span>🔧 Все двигатели</span><span class="count">${toyotaEngines.length}</span></div>`;
+  families.forEach(fam => {
+    const count = toyotaEngines.filter(e => e.family === fam).length;
+    html += `<div class="brand-item" data-family="${fam}"><span>Семейство ${fam}</span><span class="count">${count}</span></div>`;
+  });
+  brandsEl.innerHTML = html;
+  brandsEl.querySelectorAll('.brand-item').forEach(item => {
+    item.onclick = () => {
+      brandsEl.querySelectorAll('.brand-item').forEach(e => e.classList.remove('active')); item.classList.add('active');
+      engineTypeFilter = item.dataset.family ? 'family:' + item.dataset.family : 'all'; renderEnginesPanel();
+    };
+  });
+}
+
+function renderEnginesPanel() {
+  const panel = document.getElementById('rightPanel');
+  let html = `<h2>🔧 Каталог ДВС Toyota (${toyotaEngines.length})</h2>`;
+  html += `<input type="text" class="search-box" id="engineSearch" placeholder="🔍 Поиск: 4E-FE, 1JZ, Mark II, Sprinter..." value="${engineSearch}">`;
+  html += `<div class="engine-filter"><div class="filter-btn ${engineTypeFilter === 'all' ? 'active' : ''}" data-type="all">Все</div><div class="filter-btn ${engineTypeFilter === 'benzin' ? 'active' : ''}" data-type="benzin">⛽ Бензин</div><div class="filter-btn ${engineTypeFilter === 'diesel' ? 'active' : ''}" data-type="diesel">🛢️ Дизель</div><div class="filter-btn ${engineTypeFilter === 'hybrid' ? 'active' : ''}" data-type="hybrid">🔋 Гибрид</div><div class="filter-btn ${engineTypeFilter === 'turbo' ? 'active' : ''}" data-type="turbo">💨 Турбо</div></div>`;
+  html += `<div id="enginesContainer"></div><div id="engineDetailArea"></div>`;
+  panel.innerHTML = html;
+  document.getElementById('engineSearch').oninput = (e) => { engineSearch = e.target.value.toLowerCase(); renderEnginesList(); };
+  panel.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.onclick = () => {
+      panel.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active');
+      engineTypeFilter = btn.dataset.type;
+      document.querySelectorAll('#brands .brand-item').forEach(i => i.classList.remove('active'));
+      if (engineTypeFilter === 'all') document.querySelector('#brands .brand-item[data-filter="all"]')?.classList.add('active');
+      renderEnginesList();
+    };
+  });
+  renderEnginesList();
+}
+
+function renderEnginesList() {
+  const container = document.getElementById('enginesContainer'); const detail = document.getElementById('engineDetailArea'); detail.innerHTML = '';
+  let filtered = toyotaEngines;
+  if (engineTypeFilter === 'benzin') filtered = filtered.filter(e => e.type === 'benzin');
+  else if (engineTypeFilter === 'diesel') filtered = filtered.filter(e => e.type === 'diesel' || e.type === 'diesel-turbo');
+  else if (engineTypeFilter === 'hybrid') filtered = filtered.filter(e => e.type === 'hybrid');
+  else if (engineTypeFilter === 'turbo') filtered = filtered.filter(e => e.type === 'benzin-turbo' || e.type === 'diesel-turbo');
+  else if (engineTypeFilter.startsWith('family:')) filtered = filtered.filter(e => e.family === engineTypeFilter.split(':')[1]);
+  if (engineSearch) { filtered = filtered.filter(e => e.code.toLowerCase().includes(engineSearch) || e.desc.toLowerCase().includes(engineSearch) || e.models.some(m => m.toLowerCase().includes(engineSearch))); }
+  if (filtered.length === 0) { container.innerHTML = `<div class="placeholder" style="padding:30px">Двигатели не найдены</div>`; return; }
+  const groups = {}; filtered.forEach(e => { if (!groups[e.family]) groups[e.family] = []; groups[e.family].push(e); });
+  let html = '';
+  Object.keys(groups).sort().forEach(fam => {
+    html += `<div class="category-title">${toyotaFamilies[fam] || 'Семейство ' + fam} (${groups[fam].length})</div><div class="engines-grid">`;
+    groups[fam].forEach(eng => { html += `<div class="engine-card" data-code="${eng.code}"><div class="name">${eng.code} ${getTypeBadge(eng.type)}</div><div class="sub">${eng.volume} · ${eng.power}</div><div class="sub" style="margin-top:4px; font-size:11px; opacity:0.7;">${eng.desc}</div><div class="years">${eng.years}</div></div>`; });
+    html += `</div>`;
+  });
+  container.innerHTML = html;
+  container.querySelectorAll('.engine-card').forEach(card => {
+    card.onclick = () => { container.querySelectorAll('.engine-card').forEach(c => c.classList.remove('active')); card.classList.add('active'); showEngineDetail(card.dataset.code); };
+  });
+}
+
+function getTypeBadge(type) {
+  const map = { 'benzin': '<span class="engine-type-badge type-benzin">Бензин</span>', 'diesel': '<span class="engine-type-badge type-diesel">Дизель</span>', 'diesel-turbo': '<span class="engine-type-badge type-diesel">Дизель Турбо</span>', 'hybrid': '<span class="engine-type-badge type-hybrid">Гибрид</span>', 'benzin-turbo': '<span class="engine-type-badge type-turbo">Турбо</span>', 'electro': '<span class="engine-type-badge type-electro">Электро</span>' };
+  return map[type] || '';
+}
+
+function showEngineDetail(code) {
+  const eng = toyotaEngines.find(e => e.code === code); if (!eng) return;
+  const decoded = decodeToyotaEngine(eng.code); const detail = document.getElementById('engineDetailArea');
+  let html = `<div class="info-card"><h3>🔧 Двигатель ${eng.code}</h3><div class="meta">${eng.desc} · ${getTypeBadge(eng.type)}</div>
+    <div class="row"><span class="label">Объём:</span><span class="value">${eng.volume}</span></div>
+    <div class="row"><span class="label">Мощность:</span><span class="value">${eng.power}</span></div>
+    <div class="row"><span class="label">Годы выпуска:</span><span class="value">${eng.years}</span></div>
+    <div class="row"><span class="label">Расшифровка кода:</span><span class="value" style="text-align:left;"><div class="decode-parts" style="margin-top:0; border-top:none; padding-top:0;">`;
+  decoded.forEach(part => { html += `<div class="decode-item"><span class="decode-code">${part.code}</span><span class="decode-meaning">${part.meaning}</span></div>`; });
+  html += `</div></span></div><div class="models-used"><div class="models-used-title">🚗 Устанавливался на модели (кликните для перехода):</div><div class="models-used-list">`;
+  eng.models.forEach(m => {
+    const exists = cars['Toyota'].some(car => car.name === m || car.name.toLowerCase().includes(m.toLowerCase()) || m.toLowerCase().includes(car.name.toLowerCase()));
+    html += `<span class="model-tag ${exists ? '' : 'not-found'}" data-car="${m.replace(/"/g, '&quot;')}" title="${exists ? 'Кликните, чтобы открыть карточку автомобиля' : 'Модель не найдена в базе авто'}">${m}</span>`;
+  });
+  html += `</div></div></div>`;
+  detail.innerHTML = html;
+  detail.querySelectorAll('.model-tag:not(.not-found)').forEach(tag => {
+    tag.onclick = (e) => { e.stopPropagation(); goToCar(tag.dataset.car); };
+  });
+  detail.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+renderBrands();
+</script>
+</body>
+<script>
+// Регистрация PWA
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js')
+      .then(reg => console.log('✅ PWA установлен, работает офлайн'))
+      .catch(err => console.log('❌ Ошибка PWA:', err));
+  });
+}
+
+// Подсказка об установке на Android
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  // Показываем кнопку "Установить приложение"
+  showInstallButton();
+});
+
+function showInstallButton() {
+  if (document.getElementById('installBtn')) return;
+  const btn = document.createElement('button');
+  btn.id = 'installBtn';
+  btn.textContent = '📲 Установить приложение';
+  btn.style.cssText = `
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: #ffcc00; color: #222; padding: 12px 24px;
+    border: none; border-radius: 25px; font-weight: bold; font-size: 14px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4); cursor: pointer; z-index: 999;
+  `;
+  btn.onclick = async () => {
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === 'accepted') btn.remove();
+    deferredPrompt = null;
+  };
+  document.body.appendChild(btn);
+}
+</script>
+</html>
